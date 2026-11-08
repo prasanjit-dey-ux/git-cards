@@ -13,6 +13,8 @@ const TEAR_MS = 700;
 // Card lands while the torn pack is still fading (residue 1.4s), so the screen is never empty.
 const CARD_AT_S = 1.2;
 const VIDEO_TIMEOUT_MS = 3000;
+const FOCUSABLE_SELECTOR =
+  'a[href],button:not([disabled]),[tabindex]:not([tabindex="-1"]),input';
 
 function prefersReducedMotion(): boolean {
   return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -34,7 +36,33 @@ export default function RevealStage({ card, onClose }: RevealStageProps) {
 
   useEffect(() => {
     function handleKey(event: KeyboardEvent) {
-      if (event.key === 'Escape') onClose();
+      if (event.key === 'Escape') {
+        onClose();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+
+      // Focus trap: keep Tab / Shift+Tab inside the dialog, wrapping at both ends.
+      const dialog = dialogRef.current;
+      if (!dialog) return;
+      const focusables = Array.from(dialog.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR));
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      const active = document.activeElement;
+      if (!first || !last) {
+        event.preventDefault();
+        dialog.focus();
+        return;
+      }
+      if (event.shiftKey) {
+        if (active === first || active === dialog || !dialog.contains(active)) {
+          event.preventDefault();
+          last.focus();
+        }
+      } else if (active === last || !dialog.contains(active)) {
+        event.preventDefault();
+        first.focus();
+      }
     }
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);

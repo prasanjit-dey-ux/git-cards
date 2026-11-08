@@ -72,6 +72,10 @@ export default function PullFlow({ variant }: PullFlowProps) {
   function handleClose() {
     setCard(null);
     setStatus('idle');
+    // Runs after the overlay unmounts and the hero is interactive again.
+    requestAnimationFrame(() => {
+      document.querySelector<HTMLInputElement>('input[name="handle"]')?.focus();
+    });
   }
 
   const heroProps = {
@@ -79,11 +83,14 @@ export default function PullFlow({ variant }: PullFlowProps) {
     error: status === 'error' ? message : null,
     onSubmit: handleSubmit,
   };
+  const revealOpen = status === 'result' && card !== null;
 
   return (
     <main className="relative min-h-svh">
-      {variant === 'center' ? <HeroCentered {...heroProps} /> : <Hero {...heroProps} />}
-      {status === 'result' && card ? <RevealStage card={card} onClose={handleClose} /> : null}
+      <div inert={revealOpen}>
+        {variant === 'center' ? <HeroCentered {...heroProps} /> : <Hero {...heroProps} />}
+      </div>
+      {revealOpen ? <RevealStage card={card} onClose={handleClose} /> : null}
     </main>
   );
 }

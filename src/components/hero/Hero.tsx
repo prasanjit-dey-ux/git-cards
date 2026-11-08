@@ -22,13 +22,13 @@ export default function Hero({ busy, error, onSubmit }: HeroProps) {
           className="-z-10 object-cover"
         />
         <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col items-center gap-10 px-4 py-14 md:flex-row md:gap-12 md:px-10 md:py-20">
-          <div className="flex w-full flex-col items-start gap-6 md:w-1/2">
+          <div className="flex w-full flex-col items-start gap-6 md:w-auto md:flex-1">
             <p className="font-mono text-xs uppercase tracking-[0.2em] text-mist">
               {copy.hero.eyebrow}
             </p>
-            <h1 className="font-display text-[clamp(1.6rem,6vw,4.5rem)] leading-[1.1] tracking-tight text-silver">
+            <h1 className="font-display text-[clamp(1.6rem,4.2vw,3.75rem)] leading-[1.1] tracking-tight text-silver">
               {copy.hero.headline.map((line) => (
-                <span key={line} className="block">
+                <span key={line} className="block lg:whitespace-nowrap">
                   {line}
                 </span>
               ))}
@@ -38,7 +38,7 @@ export default function Hero({ busy, error, onSubmit }: HeroProps) {
             </p>
             <HandleForm busy={busy} error={error} onSubmit={onSubmit} />
           </div>
-          <div className="flex w-full justify-center md:w-1/2">
+          <div className="flex w-full justify-center md:w-[38%]">
             <div className="rotate-[-4deg]">
               <div className="motion-safe:animate-float">
                 <Image
