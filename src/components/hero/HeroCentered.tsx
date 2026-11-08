@@ -24,8 +24,7 @@ export default function HeroCentered({ busy, error, onSubmit }: HeroCenteredProp
         <p className="font-mono text-xs uppercase tracking-[0.2em] text-mist">
           {copy.hero.eyebrow}
         </p>
-        {/* One line from md up: sized by viewport so the 39-char headline never wraps; phones wrap naturally. */}
-        <h1 className="font-display text-[clamp(1.6rem,6vw,2.5rem)] leading-[1.1] tracking-tight text-silver md:-mx-[50vw] md:whitespace-nowrap md:text-[clamp(1.75rem,3.3vw,3.5rem)]">
+        <h1 className="font-display text-[clamp(1.6rem,6vw,4.5rem)] leading-[1.1] tracking-tight text-silver">
           {copy.hero.headline.map((line) => (
             <span key={line} className="block">
               {line}
