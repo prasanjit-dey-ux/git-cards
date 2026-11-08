@@ -163,7 +163,7 @@ export default function PackSlice({ phase, onTear }: PackSliceProps) {
               style={{ top: `${TEAR_Y * 100}%` }}
             >
               <div
-                className={`absolute top-0 h-px bg-silver shadow-[0_0_8px_var(--color-silver)] ${dragging ? '' : 'transition-[width,left] duration-200'}`}
+                className={`absolute top-0 h-px bg-silver ${dragging ? '' : 'transition-[width,left] duration-200'}`}
                 style={{ left: `${lo * 100}%`, width: `${width * 100}%` }}
               />
             </div>
