@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import { useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { copy } from '@/content/copy';
+import { composeCard } from '@/lib/compose-card';
 import type { PulledCard, Rarity } from '@/interfaces/card';
 import { useTilt } from '@/components/reveal/useTilt';
 
@@ -150,9 +151,35 @@ interface CardInfoProps {
 
 function CardInfo({ card, onAgain }: CardInfoProps) {
   const [shareState, setShareState] = useState<'idle' | 'copied' | 'failed'>('idle');
+  const [preparing, setPreparing] = useState(false);
   const { creature, rarity, stats, score, login } = card;
   const rarityName = copy.rarities[rarity].name;
   const slug = creature.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+
+  function saveBlob(href: string, filename: string) {
+    const link = document.createElement('a');
+    link.href = href;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  }
+
+  async function downloadCard() {
+    if (preparing) return;
+    setPreparing(true);
+    try {
+      const blob = await composeCard(card);
+      const url = URL.createObjectURL(blob);
+      saveBlob(url, `commit-creatures-${login}-${creature.id}.png`);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch {
+      // Composing failed: fall back to the raw creature image.
+      saveBlob(creature.image, `${login}-${slug}.webp`);
+    } finally {
+      setPreparing(false);
+    }
+  }
 
   const statItems = [
     { label: copy.stats.commits, value: stats.commits },
@@ -189,9 +216,9 @@ function CardInfo({ card, onAgain }: CardInfoProps) {
         ))}
       </dl>
       <div className="flex w-full flex-col gap-3 sm:flex-row sm:justify-center">
-        <a href={creature.image} download={`${login}-${slug}.webp`} className={BUTTON_CLASS}>
-          {copy.reveal.downloadCard}
-        </a>
+        <button type="button" onClick={downloadCard} disabled={preparing} className={BUTTON_CLASS}>
+          {preparing ? copy.reveal.preparingCard : copy.reveal.downloadCard}
+        </button>
         <button type="button" onClick={copyShare} className={BUTTON_CLASS}>
           {copy.reveal.copyShare}
         </button>

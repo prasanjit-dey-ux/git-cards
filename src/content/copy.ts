@@ -58,6 +58,7 @@ export const copy = {
     tapToReveal: 'Tap to reveal',
     flipLabel: 'Reveal the creature',
     downloadCard: 'Download card',
+    preparingCard: 'Preparing…',
     copyShare: 'Copy share text',
     copied: 'Copied to clipboard.',
     copyFailed: 'Copy failed. Try again.',
