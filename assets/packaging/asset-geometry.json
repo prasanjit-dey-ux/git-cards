@@ -1,0 +1,54 @@
+{
+  "canvas": {
+    "width": 1024,
+    "height": 1536
+  },
+  "avatar": {
+    "centerX": 512,
+    "centerY": 755,
+    "radius": 321,
+    "diameter": 642
+  },
+  "sleeveWindow": {
+    "polygon": [
+      [
+        115,
+        109
+      ],
+      [
+        909,
+        109
+      ],
+      [
+        935,
+        135
+      ],
+      [
+        935,
+        1375
+      ],
+      [
+        909,
+        1401
+      ],
+      [
+        115,
+        1401
+      ],
+      [
+        89,
+        1375
+      ],
+      [
+        89,
+        135
+      ]
+    ]
+  },
+  "notes": [
+    "Avatar photo sits beneath card-back-avatar-cutout.png, center-cropped to the circle.",
+    "Card image sits beneath card-sleeve-overlay.png.",
+    "@YOURHANDLE is a rendered text placeholder, not live editable text.",
+    "Booster wrapper is a visual front-face concept, not a print dieline."
+  ]
+}
