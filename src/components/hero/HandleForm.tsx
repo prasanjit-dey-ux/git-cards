@@ -1,0 +1,120 @@
+'use client';
+
+import { useEffect, useId, useState, type FormEvent } from 'react';
+import { copy } from '@/content/copy';
+
+// Same rule as the API: GitHub login, 1 to 39 chars, single hyphens only, no edge hyphens.
+const HANDLE_PATTERN = /^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i;
+const LOG_STEP_MS = 600;
+
+export function normalizeHandle(raw: string): string {
+  return raw.trim().replace(/^@/, '');
+}
+
+interface HandleFormProps {
+  busy: boolean;
+  error: string | null;
+  onSubmit: (handle: string) => void;
+  align?: 'start' | 'center';
+}
+
+export default function HandleForm({ busy, error, onSubmit, align = 'start' }: HandleFormProps) {
+  const [value, setValue] = useState('');
+  const [localError, setLocalError] = useState<string | null>(null);
+  const inputId = useId();
+  const errorId = useId();
+  const shownError = localError ?? error;
+  const errorAlign = align === 'center' ? 'text-center' : '';
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy) return;
+    const handle = normalizeHandle(value);
+    if (!HANDLE_PATTERN.test(handle)) {
+      setLocalError(copy.errors.invalid_handle);
+      return;
+    }
+    setLocalError(null);
+    onSubmit(handle);
+  }
+
+  return (
+    <div className="w-full max-w-md">
+      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3">
+        <label htmlFor={inputId} className="sr-only">
+          {copy.form.label}
+        </label>
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <div className="flex min-w-0 flex-1 items-center rounded-md border border-line bg-ink-2 px-3 focus-within:border-mist has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-eye">
+            <span aria-hidden="true" className="font-mono text-mist">
+              {copy.form.prefix}
+            </span>
+            <input
+              id={inputId}
+              name="handle"
+              type="text"
+              value={value}
+              disabled={busy}
+              autoComplete="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              placeholder={copy.form.placeholder}
+              aria-invalid={shownError ? true : undefined}
+              aria-describedby={shownError ? errorId : undefined}
+              onChange={(event) => {
+                setValue(event.target.value);
+                setLocalError(null);
+              }}
+              className="min-w-0 flex-1 bg-transparent py-3 pl-1 font-mono text-silver placeholder:text-mist/60 focus:outline-none disabled:opacity-60"
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={busy}
+            className="rounded-md bg-eye px-6 py-3 font-sans text-sm font-semibold text-ink transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-eye disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {copy.form.submit}
+          </button>
+        </div>
+        {shownError ? (
+          <p id={errorId} role="alert" className={`font-sans text-sm text-mythic ${errorAlign}`}>
+            {shownError}
+          </p>
+        ) : null}
+      </form>
+      {busy ? <AnalysisLog handle={normalizeHandle(value)} align={align} /> : null}
+    </div>
+  );
+}
+
+function AnalysisLog({ handle, align }: { handle: string; align: 'start' | 'center' }) {
+  const lines = [copy.analysis.reading(handle), ...copy.analysis.steps];
+  const [shown, setShown] = useState(1);
+  const total = lines.length;
+
+  useEffect(() => {
+    if (shown >= total) return;
+    const timer = window.setTimeout(() => setShown((n) => n + 1), LOG_STEP_MS);
+    return () => window.clearTimeout(timer);
+  }, [shown, total]);
+
+  return (
+    <ol aria-live="polite" className="mt-5 space-y-1.5 font-mono text-sm text-mist">
+      {lines.slice(0, shown).map((line, index) => {
+        const current = index === shown - 1;
+        const rowClass =
+          align === 'center' ? 'flex items-center justify-center gap-2' : 'flex items-center gap-2';
+        return (
+          <li key={line} className={rowClass}>
+            {current ? (
+              <span aria-hidden="true" className="size-1.5 shrink-0 animate-pulse rounded-full bg-eye" />
+            ) : (
+              <span aria-hidden="true" className="size-1.5 shrink-0" />
+            )}
+            <span>{line}</span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}

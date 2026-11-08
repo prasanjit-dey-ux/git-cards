@@ -1,0 +1,89 @@
+'use client';
+
+import { useState } from 'react';
+import Hero from '@/components/hero/Hero';
+import HeroCentered from '@/components/hero/HeroCentered';
+import RevealStage from '@/components/reveal/RevealStage';
+import { copy } from '@/content/copy';
+import type { CardError, PulledCard } from '@/interfaces/card';
+
+const MIN_ANALYSIS_MS = 1800;
+const PRELOAD_TIMEOUT_MS = 4000;
+
+type Status = 'idle' | 'loading' | 'error' | 'result';
+type Outcome = { ok: true; card: PulledCard } | { ok: false; message: string };
+
+interface PullFlowProps {
+  variant: 'split' | 'center';
+}
+
+function wait(ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    window.setTimeout(resolve, ms);
+  });
+}
+
+function preloadImage(src: string): Promise<void> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve();
+    img.onerror = () => resolve();
+    img.src = src;
+  });
+}
+
+async function requestCard(handle: string): Promise<Outcome> {
+  try {
+    const res = await fetch(`/api/card?user=${encodeURIComponent(handle)}`, { cache: 'no-store' });
+    const data = (await res.json()) as PulledCard | CardError;
+    if (!res.ok || 'error' in data) {
+      const code = 'error' in data ? data.error : 'upstream';
+      return { ok: false, message: copy.errors[code] };
+    }
+    return { ok: true, card: data };
+  } catch {
+    return { ok: false, message: copy.errors.network };
+  }
+}
+
+export default function PullFlow({ variant }: PullFlowProps) {
+  const [status, setStatus] = useState<Status>('idle');
+  const [message, setMessage] = useState<string | null>(null);
+  const [card, setCard] = useState<PulledCard | null>(null);
+
+  async function handleSubmit(handle: string) {
+    setStatus('loading');
+    setMessage(null);
+    const started = Date.now();
+    const outcome = await requestCard(handle);
+    const remaining = MIN_ANALYSIS_MS - (Date.now() - started);
+    if (remaining > 0) await wait(remaining);
+
+    if (outcome.ok) {
+      await Promise.race([preloadImage(outcome.card.creature.image), wait(PRELOAD_TIMEOUT_MS)]);
+      setCard(outcome.card);
+      setStatus('result');
+    } else {
+      setMessage(outcome.message);
+      setStatus('error');
+    }
+  }
+
+  function handleClose() {
+    setCard(null);
+    setStatus('idle');
+  }
+
+  const heroProps = {
+    busy: status === 'loading',
+    error: status === 'error' ? message : null,
+    onSubmit: handleSubmit,
+  };
+
+  return (
+    <main className="relative min-h-svh">
+      {variant === 'center' ? <HeroCentered {...heroProps} /> : <Hero {...heroProps} />}
+      {status === 'result' && card ? <RevealStage card={card} onClose={handleClose} /> : null}
+    </main>
+  );
+}

@@ -1,0 +1,198 @@
+'use client';
+
+import Image from 'next/image';
+import { useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { copy } from '@/content/copy';
+import type { PulledCard, Rarity } from '@/interfaces/card';
+
+export const RARITY_TEXT: Record<Rarity, string> = {
+  common: 'text-common',
+  rare: 'text-rare',
+  epic: 'text-epic',
+  legendary: 'text-legendary',
+  mythic: 'text-mythic',
+  unique: 'text-unique',
+};
+
+export const RARITY_DOT: Record<Rarity, string> = {
+  common: 'bg-common',
+  rare: 'bg-rare',
+  epic: 'bg-epic',
+  legendary: 'bg-legendary',
+  mythic: 'bg-mythic',
+  unique: 'bg-unique',
+};
+
+const GLOW_RARITIES: Rarity[] = ['legendary', 'mythic', 'unique'];
+
+const BUTTON_CLASS =
+  'rounded-md border border-line bg-ink-2 px-4 py-2.5 font-sans text-sm text-silver transition-colors hover:border-mist focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-eye';
+
+interface CardFlipProps {
+  card: PulledCard;
+  flipped: boolean;
+  onFlip: () => void;
+  onAgain: () => void;
+}
+
+export default function CardFlip({ card, flipped, onFlip, onAgain }: CardFlipProps) {
+  const { creature, rarity } = card;
+  const glow: CSSProperties | undefined = GLOW_RARITIES.includes(rarity)
+    ? { boxShadow: `0 0 80px -12px var(--color-${rarity})` }
+    : undefined;
+
+  return (
+    <div className="flex w-full flex-col items-center gap-6">
+      <div className="relative h-[min(74vh,620px)] aspect-[2/3] [perspective:1200px]">
+        <div
+          className="relative size-full transition-transform duration-[600ms] ease-out [transform-style:preserve-3d]"
+          style={{ transform: flipped ? 'rotateY(180deg)' : 'rotateY(0deg)' }}
+        >
+          <CardBack card={card} flipped={flipped} onFlip={onFlip} />
+          <CardFront name={creature.name} image={creature.image} glow={glow} />
+        </div>
+      </div>
+      {flipped ? (
+        <CardInfo card={card} onAgain={onAgain} />
+      ) : (
+        <p className="font-mono text-xs uppercase tracking-[0.2em] text-mist">
+          {copy.reveal.tapToReveal}
+        </p>
+      )}
+    </div>
+  );
+}
+
+interface CardBackProps {
+  card: PulledCard;
+  flipped: boolean;
+  onFlip: () => void;
+}
+
+function CardBack({ card, flipped, onFlip }: CardBackProps) {
+  function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      if (!flipped) onFlip();
+    }
+  }
+
+  return (
+    <div
+      role="button"
+      tabIndex={flipped ? -1 : 0}
+      aria-label={copy.reveal.flipLabel}
+      aria-disabled={flipped || undefined}
+      onClick={() => {
+        if (!flipped) onFlip();
+      }}
+      onKeyDown={handleKeyDown}
+      className="@container absolute inset-0 cursor-pointer [backface-visibility:hidden] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-eye"
+    >
+      <div className="absolute left-1/2 top-[49.2%] aspect-square w-[62.8%] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full">
+        {/* eslint-disable-next-line @next/next/no-img-element -- remote GitHub avatar, no remote image config */}
+        <img src={card.avatarUrl} alt="" className="size-full object-cover" />
+      </div>
+      <Image
+        src="/packaging/card-back.png"
+        alt=""
+        fill
+        sizes="(min-width: 768px) 420px, 62vw"
+        className="pointer-events-none object-contain"
+      />
+      <div className="absolute inset-x-[12%] top-[76%] flex h-[8%] items-center justify-center bg-ink-2 px-2">
+        <span className="truncate font-display text-[5.5cqw] text-silver">@{card.login}</span>
+      </div>
+    </div>
+  );
+}
+
+interface CardFrontProps {
+  name: string;
+  image: string;
+  glow: CSSProperties | undefined;
+}
+
+function CardFront({ name, image, glow }: CardFrontProps) {
+  return (
+    <div
+      className="absolute inset-0 [backface-visibility:hidden] [transform:rotateY(180deg)]"
+      style={glow}
+    >
+      <div className="absolute inset-[7.1%_8.7%_8.8%_8.7%]">
+        <Image src={image} alt={name} fill sizes="(min-width: 768px) 360px, 50vw" className="object-cover" />
+      </div>
+      <Image
+        src="/packaging/sleeve.png"
+        alt=""
+        fill
+        sizes="(min-width: 768px) 420px, 62vw"
+        className="pointer-events-none object-contain"
+      />
+    </div>
+  );
+}
+
+interface CardInfoProps {
+  card: PulledCard;
+  onAgain: () => void;
+}
+
+function CardInfo({ card, onAgain }: CardInfoProps) {
+  const [shareState, setShareState] = useState<'idle' | 'copied' | 'failed'>('idle');
+  const { creature, rarity, stats, score, login } = card;
+  const rarityName = copy.rarities[rarity].name;
+  const slug = creature.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+
+  const statItems = [
+    { label: copy.stats.commits, value: stats.commits },
+    { label: copy.stats.mergedPrs, value: stats.mergedPrs },
+    { label: copy.stats.issues, value: stats.issues },
+    { label: copy.stats.reviews, value: stats.reviews },
+    { label: copy.stats.score, value: score },
+  ];
+
+  async function copyShare() {
+    const text = copy.reveal.shareText(creature.name, rarityName, window.location.origin);
+    try {
+      await navigator.clipboard.writeText(text);
+      setShareState('copied');
+    } catch {
+      setShareState('failed');
+    }
+  }
+
+  return (
+    <div className="flex w-full max-w-md flex-col items-center gap-5 text-center">
+      <div>
+        <p className={`font-mono text-xs uppercase tracking-[0.2em] ${RARITY_TEXT[rarity]}`}>
+          {rarityName}
+        </p>
+        <h2 className="mt-1 font-display text-3xl text-silver">{creature.name}</h2>
+      </div>
+      <dl className="grid w-full grid-cols-5 gap-2 font-mono tabular-nums">
+        {statItems.map((item) => (
+          <div key={item.label} className="flex flex-col gap-1">
+            <dt className="text-[10px] uppercase tracking-wider text-mist">{item.label}</dt>
+            <dd className="text-sm text-silver">{item.value.toLocaleString('en-US')}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="flex w-full flex-col gap-3 sm:flex-row sm:justify-center">
+        <a href={creature.image} download={`${login}-${slug}.webp`} className={BUTTON_CLASS}>
+          {copy.reveal.downloadCard}
+        </a>
+        <button type="button" onClick={copyShare} className={BUTTON_CLASS}>
+          {copy.reveal.copyShare}
+        </button>
+        <button type="button" onClick={onAgain} className={BUTTON_CLASS}>
+          {copy.reveal.openAnother}
+        </button>
+      </div>
+      <p role="status" className="min-h-5 font-mono text-xs text-mist">
+        {shareState === 'copied' ? copy.reveal.copied : null}
+        {shareState === 'failed' ? copy.reveal.copyFailed : null}
+      </p>
+    </div>
+  );
+}

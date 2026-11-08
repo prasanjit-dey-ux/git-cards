@@ -42,3 +42,57 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+@theme {
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-pack-drop: pack-drop 300ms ease-out both;
+  --animate-tear-top: tear-top 700ms ease-in forwards;
+  --animate-tear-body: tear-body 700ms ease-in forwards;
+  --animate-light-build: light-build 3.6s ease-in forwards;
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes pack-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes tear-top {
+  to {
+    opacity: 0;
+    transform: translate(18%, -60%) rotate(-8deg);
+  }
+}
+
+@keyframes tear-body {
+  to {
+    opacity: 0;
+    transform: translateY(45%);
+  }
+}
+
+@keyframes light-build {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0);
+  }
+  to {
+    opacity: 0.9;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
