@@ -4,6 +4,12 @@ import Image from 'next/image';
 import { useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { copy } from '@/content/copy';
 import type { PulledCard, Rarity } from '@/interfaces/card';
+import { useTilt } from '@/components/reveal/useTilt';
+
+// A light, not a token colour: the white sheen that follows the pointer on the card front.
+const SHEEN_BACKGROUND =
+  'radial-gradient(circle at var(--sx, 50%) var(--sy, 50%), rgb(255 255 255 / 0.18), transparent 55%)';
+const TILT_STYLE: CSSProperties = { transform: 'rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg))' };
 
 export const RARITY_TEXT: Record<Rarity, string> = {
   common: 'text-common',
@@ -40,16 +46,19 @@ export default function CardFlip({ card, flipped, onFlip, onAgain }: CardFlipPro
   const glow: CSSProperties | undefined = GLOW_RARITIES.includes(rarity)
     ? { boxShadow: `0 0 80px -12px var(--color-${rarity})` }
     : undefined;
+  const tiltRef = useTilt<HTMLDivElement>();
 
   return (
     <div className="flex w-full flex-col items-center gap-6">
       <div className="relative h-[min(74vh,620px)] aspect-[2/3] [perspective:1200px]">
-        <div
-          className="relative size-full transition-transform duration-[600ms] ease-out [transform-style:preserve-3d]"
-          style={{ transform: flipped ? 'rotateY(180deg)' : 'rotateY(0deg)' }}
-        >
-          <CardBack card={card} flipped={flipped} onFlip={onFlip} />
-          <CardFront name={creature.name} image={creature.image} glow={glow} />
+        <div ref={tiltRef} className="group relative size-full [transform-style:preserve-3d]" style={TILT_STYLE}>
+          <div
+            className="relative size-full transition-transform duration-[600ms] ease-out [transform-style:preserve-3d]"
+            style={{ transform: flipped ? 'rotateY(180deg)' : 'rotateY(0deg)' }}
+          >
+            <CardBack card={card} flipped={flipped} onFlip={onFlip} />
+            <CardFront name={creature.name} image={creature.image} glow={glow} />
+          </div>
         </div>
       </div>
       {flipped ? (
@@ -128,6 +137,11 @@ function CardFront({ name, image, glow }: CardFrontProps) {
         fill
         sizes="(min-width: 768px) 420px, 62vw"
         className="pointer-events-none object-contain"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 opacity-0 mix-blend-soft-light transition-opacity duration-200 group-data-[tilting=true]:opacity-100"
+        style={{ background: SHEEN_BACKGROUND }}
       />
     </div>
   );
