@@ -10,8 +10,9 @@ import { RevealVideo } from './RevealVideo';
 type Stage = 'pack' | 'tearing' | 'video' | 'back' | 'flipped';
 
 const TEAR_MS = 700;
-const FLASH_AT_S = 3.6;
-const VIDEO_TIMEOUT_MS = 4500;
+// Card lands while the torn pack is still fading (residue 1.4s), so the screen is never empty.
+const CARD_AT_S = 1.2;
+const VIDEO_TIMEOUT_MS = 3000;
 
 function prefersReducedMotion(): boolean {
   return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -46,7 +47,7 @@ export default function RevealStage({ card, onClose }: RevealStageProps) {
     return () => window.clearTimeout(timer);
   }, [stage]);
 
-  // Video stage: play from frame 0, advance as the glow peaks (FLASH_AT_S), on end, on error, or on timeout.
+  // Video stage: play from frame 0, reveal the card at CARD_AT_S, on end, on error, or on timeout.
   useEffect(() => {
     if (stage !== 'video') return;
     const video = videoRef.current;
@@ -60,7 +61,7 @@ export default function RevealStage({ card, onClose }: RevealStageProps) {
     };
     const tick = () => {
       if (done) return;
-      if (video && video.currentTime >= FLASH_AT_S) {
+      if (video && video.currentTime >= CARD_AT_S) {
         finish();
         return;
       }
@@ -105,8 +106,9 @@ export default function RevealStage({ card, onClose }: RevealStageProps) {
     setStage((current) => (current === 'back' ? 'flipped' : current));
   }
 
-  const showPack = stage === 'pack' || stage === 'tearing';
   const showCard = stage === 'back' || stage === 'flipped';
+  // The torn pack body stays on screen through the video stage, then fades (see PackSlice 'residue').
+  const packPhase = stage === 'pack' ? 'pack' : stage === 'tearing' ? 'tearing' : 'residue';
 
   return (
     <div
@@ -119,8 +121,8 @@ export default function RevealStage({ card, onClose }: RevealStageProps) {
     >
       <RevealVideo videoRef={videoRef} />
       <div className="absolute inset-0 overflow-y-auto">
-        <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col items-center justify-center px-4 pb-24 pt-20">
-          {showPack ? <PackSlice phase={stage === 'tearing' ? 'tearing' : 'pack'} onTear={handleTear} /> : null}
+        <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col items-center justify-center px-4 pb-24 pt-20 lg:max-w-5xl">
+          {showCard ? null : <PackSlice phase={packPhase} onTear={handleTear} />}
           {showCard ? (
             <CardFlip card={card} flipped={stage === 'flipped'} onFlip={handleFlip} onAgain={onClose} />
           ) : null}

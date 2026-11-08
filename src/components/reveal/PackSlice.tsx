@@ -26,7 +26,8 @@ interface Line {
 }
 
 interface PackSliceProps {
-  phase: 'pack' | 'tearing';
+  // 'residue' is the torn body lingering (and fading) during the video stage.
+  phase: 'pack' | 'tearing' | 'residue';
   onTear: () => void;
 }
 
@@ -39,6 +40,7 @@ export default function PackSlice({ phase, onTear }: PackSliceProps) {
   const [dragging, setDragging] = useState(false);
   const [tearDir, setTearDir] = useState<TearDir>(1);
   const tearing = phase === 'tearing';
+  const torn = phase !== 'pack';
 
   function pointerFraction(event: PointerEvent<HTMLDivElement>) {
     const rect = event.currentTarget.getBoundingClientRect();
@@ -49,7 +51,7 @@ export default function PackSlice({ phase, onTear }: PackSliceProps) {
   }
 
   function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
-    if (tearing) return;
+    if (torn) return;
     const { x, y } = pointerFraction(event);
     if (y < 0 || y > DRAG_ZONE || x < 0 || x > 1) return;
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -84,7 +86,7 @@ export default function PackSlice({ phase, onTear }: PackSliceProps) {
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
-      if (!tearing) tearFromControl();
+      if (!torn) tearFromControl();
     }
   }
 
@@ -98,46 +100,50 @@ export default function PackSlice({ phase, onTear }: PackSliceProps) {
 
   return (
     <div className="flex w-full flex-col items-center gap-5">
-      {tearing ? null : (
+      {torn ? null : (
         <p className="font-mono text-xs uppercase tracking-[0.2em] text-mist">
           {copy.reveal.sliceHint}
         </p>
       )}
       <div
         role="button"
-        tabIndex={tearing ? -1 : 0}
+        tabIndex={torn ? -1 : 0}
         aria-label={copy.reveal.packLabel}
-        aria-disabled={tearing || undefined}
+        aria-disabled={torn || undefined}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
         onKeyDown={handleKeyDown}
         style={{ '--tear-dir': tearDir } as CSSProperties}
-        className="relative h-[min(70vh,600px)] aspect-[2/3] touch-none select-none animate-pack-drop focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-eye"
+        className="relative w-[min(80vw,calc(66svh*2/3),400px)] aspect-[2/3] touch-none select-none animate-pack-drop focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-eye"
       >
         <div
           className={`absolute inset-0 ${dragging ? '' : 'transition-transform duration-200'}`}
           style={{ transform: `rotate(${tilt}deg)` }}
         >
-          {tearing ? null : (
+          {torn ? null : (
             <Image src={PACK_ART.whole} alt="" fill priority sizes={IMAGE_SIZES} className="pointer-events-none object-contain" />
           )}
 
           {/* Stacked pieces are mounted in the pack phase too, hidden, so they are preloaded before the tear. */}
           <div
             className={`absolute inset-0 ${
-              tearing ? 'motion-safe:animate-tear-body motion-reduce:animate-tear-fade' : 'invisible'
+              phase === 'pack'
+                ? 'invisible'
+                : phase === 'tearing'
+                  ? 'motion-safe:animate-tear-body motion-reduce:animate-tear-fade'
+                  : 'motion-safe:animate-tear-residue motion-reduce:animate-tear-fade'
             }`}
           >
             <div className={`absolute inset-0 ${tearing ? 'motion-safe:animate-pack-shake' : ''}`}>
-              <Image src={PACK_ART.body} alt="" fill priority={!tearing} sizes={IMAGE_SIZES} className="pointer-events-none object-contain" />
+              <Image src={PACK_ART.body} alt="" fill priority={!torn} sizes={IMAGE_SIZES} className="pointer-events-none object-contain" />
               <Image
                 src={PACK_ART.bodyGlow}
                 alt=""
                 fill
                 sizes={IMAGE_SIZES}
-                className={`pointer-events-none object-contain ${tearing ? 'animate-tear-glow' : 'opacity-0'}`}
+                className={`pointer-events-none object-contain ${torn ? 'animate-tear-glow' : 'opacity-0'}`}
               />
             </div>
           </div>
@@ -146,17 +152,17 @@ export default function PackSlice({ phase, onTear }: PackSliceProps) {
               tearing ? 'motion-safe:animate-tear-strip motion-reduce:animate-tear-fade' : 'invisible'
             }`}
           >
-            <Image src={PACK_ART.strip} alt="" fill priority={!tearing} sizes={IMAGE_SIZES} className="pointer-events-none object-contain" />
+            <Image src={PACK_ART.strip} alt="" fill priority={!torn} sizes={IMAGE_SIZES} className="pointer-events-none object-contain" />
             <Image
               src={PACK_ART.stripGlow}
               alt=""
               fill
               sizes={IMAGE_SIZES}
-              className={`pointer-events-none object-contain ${tearing ? 'animate-tear-glow' : 'opacity-0'}`}
+              className={`pointer-events-none object-contain ${torn ? 'animate-tear-glow' : 'opacity-0'}`}
             />
           </div>
 
-          {tearing ? null : (
+          {torn ? null : (
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-x-0 h-px"
@@ -169,7 +175,7 @@ export default function PackSlice({ phase, onTear }: PackSliceProps) {
             </div>
           )}
 
-          {tearing ? null : (
+          {torn ? null : (
             <div
               aria-hidden="true"
               className={`absolute inset-x-0 top-0 ${dragging ? 'cursor-grabbing' : 'cursor-grab'}`}
@@ -178,7 +184,7 @@ export default function PackSlice({ phase, onTear }: PackSliceProps) {
           )}
         </div>
       </div>
-      {tearing ? null : (
+      {torn ? null : (
         <button
           type="button"
           onClick={tearFromControl}

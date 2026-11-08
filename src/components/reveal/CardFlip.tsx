@@ -29,8 +29,6 @@ export const RARITY_DOT: Record<Rarity, string> = {
   unique: 'bg-unique',
 };
 
-const GLOW_RARITIES: Rarity[] = ['legendary', 'mythic', 'unique'];
-
 const BUTTON_CLASS =
   'rounded-md border border-line bg-ink-2 px-4 py-2.5 font-sans text-sm text-silver transition-colors hover:border-mist focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-eye';
 
@@ -42,32 +40,34 @@ interface CardFlipProps {
 }
 
 export default function CardFlip({ card, flipped, onFlip, onAgain }: CardFlipProps) {
-  const { creature, rarity } = card;
-  const glow: CSSProperties | undefined = GLOW_RARITIES.includes(rarity)
-    ? { boxShadow: `0 0 80px -12px var(--color-${rarity})` }
-    : undefined;
+  const { creature } = card;
   const tiltRef = useTilt<HTMLDivElement>();
 
   return (
-    <div className="flex w-full flex-col items-center gap-6">
-      <div className="relative h-[min(74vh,620px)] aspect-[2/3] [perspective:1200px]">
-        <div ref={tiltRef} className="group relative size-full [transform-style:preserve-3d]" style={TILT_STYLE}>
-          <div
-            className="relative size-full transition-transform duration-[600ms] ease-out [transform-style:preserve-3d]"
-            style={{ transform: flipped ? 'rotateY(180deg)' : 'rotateY(0deg)' }}
-          >
-            <CardBack card={card} flipped={flipped} onFlip={onFlip} />
-            <CardFront name={creature.name} image={creature.image} glow={glow} />
+    <div className="flex w-full flex-col items-center gap-6 lg:flex-row lg:justify-center lg:gap-12">
+      <div className="flex shrink-0 flex-col items-center gap-6">
+        <div className="animate-card-in relative w-[min(86vw,calc(64svh*2/3),400px)] aspect-[2/3] [perspective:1200px]">
+          <div ref={tiltRef} className="group relative size-full [transform-style:preserve-3d]" style={TILT_STYLE}>
+            <div
+              className="relative size-full transition-transform duration-[600ms] ease-out [transform-style:preserve-3d]"
+              style={{ transform: flipped ? 'rotateY(180deg)' : 'rotateY(0deg)' }}
+            >
+              <CardBack card={card} flipped={flipped} onFlip={onFlip} />
+              <CardFront name={creature.name} image={creature.image} />
+            </div>
           </div>
         </div>
+        {flipped ? null : (
+          <button
+            type="button"
+            onClick={onFlip}
+            className="cursor-pointer rounded-md px-3 py-2 font-mono text-xs uppercase tracking-[0.2em] text-mist transition-colors hover:text-silver focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-eye"
+          >
+            {copy.reveal.tapToReveal}
+          </button>
+        )}
       </div>
-      {flipped ? (
-        <CardInfo card={card} onAgain={onAgain} />
-      ) : (
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-mist">
-          {copy.reveal.tapToReveal}
-        </p>
-      )}
+      {flipped ? <CardInfo card={card} onAgain={onAgain} /> : null}
     </div>
   );
 }
@@ -119,15 +119,11 @@ function CardBack({ card, flipped, onFlip }: CardBackProps) {
 interface CardFrontProps {
   name: string;
   image: string;
-  glow: CSSProperties | undefined;
 }
 
-function CardFront({ name, image, glow }: CardFrontProps) {
+function CardFront({ name, image }: CardFrontProps) {
   return (
-    <div
-      className="absolute inset-0 [backface-visibility:hidden] [transform:rotateY(180deg)]"
-      style={glow}
-    >
+    <div className="absolute inset-0 [backface-visibility:hidden] [transform:rotateY(180deg)]">
       <div className="absolute inset-[7.1%_8.7%_8.8%_8.7%]">
         <Image src={image} alt={name} fill sizes="(min-width: 768px) 360px, 50vw" className="object-cover" />
       </div>
