@@ -19,10 +19,25 @@ const plexMono = IBM_Plex_Mono({
   weight: ["400", "500"],
 });
 
+const SITE_TITLE = "Commit Creatures — your 2026 in one card";
+const SITE_DESCRIPTION =
+  "Drop your GitHub handle, open a booster, and pull the creature your year of commits earned.";
+
 export const metadata: Metadata = {
-  title: "Commit Creatures — your 2026 in one card",
-  description:
-    "Drop your GitHub handle, open a booster, and pull the creature your year of commits earned.",
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
+  ),
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
+  openGraph: {
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+  },
 };
 
 export default function RootLayout({
