@@ -3,7 +3,7 @@ import type { Rarity } from '@/interfaces/card';
 export const copy = {
   hero: {
     eyebrow: 'Developer card collection · 2026',
-    headline: ['Your year of commits,', 'sealed in one card.'],
+    headline: ['Your year of commits, sealed in one card.'],
     sub: 'Drop your GitHub handle, open a booster, and pull the creature your 2026 commits earned.',
     boosterAlt: 'Commit Creatures booster pack',
   },
