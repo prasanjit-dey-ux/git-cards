@@ -20,13 +20,13 @@ export default function HeroCentered({ busy, error, onSubmit }: HeroCenteredProp
         sizes="100vw"
         className="-z-10 object-cover"
       />
-      <div className="mx-auto flex w-full max-w-2xl flex-col items-center gap-6 text-center">
+      <div className="mx-auto flex w-full max-w-5xl flex-col items-center gap-6 text-center">
         <p className="font-mono text-xs uppercase tracking-[0.2em] text-mist">
           {copy.hero.eyebrow}
         </p>
-        <h1 className="font-display text-[clamp(1.6rem,6vw,4.5rem)] leading-[1.1] tracking-tight text-silver">
+        <h1 className="font-display text-[clamp(1.6rem,5vw,4rem)] leading-[1.1] tracking-tight text-silver">
           {copy.hero.headline.map((line) => (
-            <span key={line} className="block">
+            <span key={line} className="block md:whitespace-nowrap">
               {line}
             </span>
           ))}

@@ -5,13 +5,12 @@ import { copy } from '@/content/copy';
 import type { PulledCard } from '@/interfaces/card';
 import CardFlip from './CardFlip';
 import PackSlice from './PackSlice';
-import { LightBuild, LightFlash, RevealVideo, type FlashPhase } from './RevealVideo';
+import { RevealVideo } from './RevealVideo';
 
 type Stage = 'pack' | 'tearing' | 'video' | 'back' | 'flipped';
 
 const TEAR_MS = 700;
 const FLASH_AT_S = 3.6;
-const FLASH_PEAK_MS = 120;
 const VIDEO_TIMEOUT_MS = 4500;
 
 function prefersReducedMotion(): boolean {
@@ -25,7 +24,6 @@ interface RevealStageProps {
 
 export default function RevealStage({ card, onClose }: RevealStageProps) {
   const [stage, setStage] = useState<Stage>(() => (prefersReducedMotion() ? 'back' : 'pack'));
-  const [flash, setFlash] = useState<FlashPhase>('idle');
   const videoRef = useRef<HTMLVideoElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
 
@@ -48,30 +46,29 @@ export default function RevealStage({ card, onClose }: RevealStageProps) {
     return () => window.clearTimeout(timer);
   }, [stage]);
 
-  // Video stage: play from frame 0, advance at the flash mark, on end, on error, or on timeout.
+  // Video stage: play from frame 0, advance as the glow peaks (FLASH_AT_S), on end, on error, or on timeout.
   useEffect(() => {
     if (stage !== 'video') return;
     const video = videoRef.current;
     let done = false;
     let frame = 0;
 
-    const finish = (withFlash: boolean) => {
+    const finish = () => {
       if (done) return;
       done = true;
-      if (withFlash) setFlash('peak');
       setStage('back');
     };
     const tick = () => {
       if (done) return;
       if (video && video.currentTime >= FLASH_AT_S) {
-        finish(true);
+        finish();
         return;
       }
       frame = requestAnimationFrame(tick);
     };
-    const onEnded = () => finish(false);
-    const onError = () => finish(false);
-    const timeout = window.setTimeout(() => finish(false), VIDEO_TIMEOUT_MS);
+    const onEnded = () => finish();
+    const onError = () => finish();
+    const timeout = window.setTimeout(() => finish(), VIDEO_TIMEOUT_MS);
 
     if (video) {
       video.addEventListener('ended', onEnded);
@@ -81,7 +78,7 @@ export default function RevealStage({ card, onClose }: RevealStageProps) {
         () => {
           frame = requestAnimationFrame(tick);
         },
-        () => finish(false),
+        () => finish(),
       );
     }
 
@@ -93,13 +90,6 @@ export default function RevealStage({ card, onClose }: RevealStageProps) {
       video?.removeEventListener('error', onError);
     };
   }, [stage]);
-
-  // The white flash holds at full opacity for FLASH_PEAK_MS, then fades out.
-  useEffect(() => {
-    if (flash !== 'peak') return;
-    const timer = window.setTimeout(() => setFlash('fade'), FLASH_PEAK_MS);
-    return () => window.clearTimeout(timer);
-  }, [flash]);
 
   function handleTear() {
     setStage((current) => (current === 'pack' ? 'tearing' : current));
@@ -136,8 +126,6 @@ export default function RevealStage({ card, onClose }: RevealStageProps) {
           ) : null}
         </div>
       </div>
-      {stage === 'video' ? <LightBuild /> : null}
-      <LightFlash phase={flash} />
       {stage === 'video' ? (
         <button
           type="button"
