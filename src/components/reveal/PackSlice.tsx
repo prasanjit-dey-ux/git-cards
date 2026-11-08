@@ -1,12 +1,24 @@
 'use client';
 
 import Image from 'next/image';
-import { useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
 import { copy } from '@/content/copy';
 
-const TEAR_Y = 0.12;
-const DRAG_ZONE = 0.18;
+const TEAR_Y = 0.07;
+const DRAG_ZONE = 0.16;
 const TEAR_COVERAGE = 0.6;
+const MAX_TILT_DEG = 2;
+const IMAGE_SIZES = '(min-width: 768px) 420px, 62vw';
+
+const PACK_ART = {
+  whole: '/packaging/pack/whole.webp',
+  strip: '/packaging/pack/strip.webp',
+  stripGlow: '/packaging/pack/strip-glow.webp',
+  body: '/packaging/pack/body.webp',
+  bodyGlow: '/packaging/pack/body-glow.webp',
+} as const;
+
+type TearDir = 1 | -1;
 
 interface Line {
   start: number;
@@ -18,9 +30,14 @@ interface PackSliceProps {
   onTear: () => void;
 }
 
+function prefersReducedMotion(): boolean {
+  return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
 export default function PackSlice({ phase, onTear }: PackSliceProps) {
   const [line, setLine] = useState<Line | null>(null);
   const [dragging, setDragging] = useState(false);
+  const [tearDir, setTearDir] = useState<TearDir>(1);
   const tearing = phase === 'tearing';
 
   function pointerFraction(event: PointerEvent<HTMLDivElement>) {
@@ -50,6 +67,7 @@ export default function PackSlice({ phase, onTear }: PackSliceProps) {
     if (!dragging || !line) return;
     setDragging(false);
     if (Math.abs(line.end - line.start) >= TEAR_COVERAGE) {
+      setTearDir(line.end >= line.start ? 1 : -1);
       setLine(null);
       onTear();
       return;
@@ -58,15 +76,25 @@ export default function PackSlice({ phase, onTear }: PackSliceProps) {
     setLine({ start: line.start, end: line.start });
   }
 
+  function tearFromControl() {
+    setTearDir(1);
+    onTear();
+  }
+
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
-      if (!tearing) onTear();
+      if (!tearing) tearFromControl();
     }
   }
 
   const lo = line ? Math.min(line.start, line.end) : 0;
   const width = line ? Math.abs(line.end - line.start) : 0;
+  const direction = line && line.end !== line.start ? (line.end > line.start ? 1 : -1) : 0;
+  const tilt =
+    dragging && !prefersReducedMotion()
+      ? direction * MAX_TILT_DEG * Math.min(1, width / TEAR_COVERAGE)
+      : 0;
 
   return (
     <div className="flex w-full flex-col items-center gap-5">
@@ -85,43 +113,75 @@ export default function PackSlice({ phase, onTear }: PackSliceProps) {
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
         onKeyDown={handleKeyDown}
+        style={{ '--tear-dir': tearDir } as CSSProperties}
         className="relative h-[min(70vh,600px)] aspect-[2/3] touch-none select-none animate-pack-drop focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-eye"
       >
-        {tearing ? (
-          <>
-            <div
-              className="absolute inset-0 animate-tear-top"
-              style={{ clipPath: `inset(0 0 ${(1 - TEAR_Y) * 100}% 0)` }}
-            >
-              <Image src="/packaging/booster.webp" alt="" fill sizes="(min-width: 768px) 420px, 62vw" className="object-contain" />
-            </div>
-            <div
-              className="absolute inset-0 animate-tear-body"
-              style={{ clipPath: `inset(${TEAR_Y * 100}% 0 0 0)` }}
-            >
-              <Image src="/packaging/booster.webp" alt="" fill sizes="(min-width: 768px) 420px, 62vw" className="object-contain" />
-            </div>
-          </>
-        ) : (
-          <Image src="/packaging/booster.webp" alt="" fill priority sizes="(min-width: 768px) 420px, 62vw" className="pointer-events-none object-contain" />
-        )}
-        {tearing ? null : (
+        <div
+          className={`absolute inset-0 ${dragging ? '' : 'transition-transform duration-200'}`}
+          style={{ transform: `rotate(${tilt}deg)` }}
+        >
+          {tearing ? null : (
+            <Image src={PACK_ART.whole} alt="" fill priority sizes={IMAGE_SIZES} className="pointer-events-none object-contain" />
+          )}
+
+          {/* Stacked pieces are mounted in the pack phase too, hidden, so they are preloaded before the tear. */}
           <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 h-px"
-            style={{ top: `${TEAR_Y * 100}%` }}
+            className={`absolute inset-0 ${
+              tearing ? 'motion-safe:animate-tear-body motion-reduce:animate-tear-fade' : 'invisible'
+            }`}
           >
-            <div
-              className={`absolute top-0 h-px bg-silver shadow-[0_0_8px_var(--color-silver)] ${dragging ? '' : 'transition-[width,left] duration-200'}`}
-              style={{ left: `${lo * 100}%`, width: `${width * 100}%` }}
+            <div className={`absolute inset-0 ${tearing ? 'motion-safe:animate-pack-shake' : ''}`}>
+              <Image src={PACK_ART.body} alt="" fill priority={!tearing} sizes={IMAGE_SIZES} className="pointer-events-none object-contain" />
+              <Image
+                src={PACK_ART.bodyGlow}
+                alt=""
+                fill
+                sizes={IMAGE_SIZES}
+                className={`pointer-events-none object-contain ${tearing ? 'animate-tear-glow' : 'opacity-0'}`}
+              />
+            </div>
+          </div>
+          <div
+            className={`absolute inset-0 ${
+              tearing ? 'motion-safe:animate-tear-strip motion-reduce:animate-tear-fade' : 'invisible'
+            }`}
+          >
+            <Image src={PACK_ART.strip} alt="" fill priority={!tearing} sizes={IMAGE_SIZES} className="pointer-events-none object-contain" />
+            <Image
+              src={PACK_ART.stripGlow}
+              alt=""
+              fill
+              sizes={IMAGE_SIZES}
+              className={`pointer-events-none object-contain ${tearing ? 'animate-tear-glow' : 'opacity-0'}`}
             />
           </div>
-        )}
+
+          {tearing ? null : (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 h-px"
+              style={{ top: `${TEAR_Y * 100}%` }}
+            >
+              <div
+                className={`absolute top-0 h-px bg-silver shadow-[0_0_8px_var(--color-silver)] ${dragging ? '' : 'transition-[width,left] duration-200'}`}
+                style={{ left: `${lo * 100}%`, width: `${width * 100}%` }}
+              />
+            </div>
+          )}
+
+          {tearing ? null : (
+            <div
+              aria-hidden="true"
+              className={`absolute inset-x-0 top-0 ${dragging ? 'cursor-grabbing' : 'cursor-grab'}`}
+              style={{ height: `${DRAG_ZONE * 100}%` }}
+            />
+          )}
+        </div>
       </div>
       {tearing ? null : (
         <button
           type="button"
-          onClick={onTear}
+          onClick={tearFromControl}
           className="rounded-md border border-line bg-ink-2 px-5 py-2.5 font-sans text-sm text-silver transition-colors hover:border-mist focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-eye"
         >
           {copy.reveal.tearButton}
