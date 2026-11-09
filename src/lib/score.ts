@@ -1,8 +1,10 @@
 import type { Creature, Rarity, YearStats } from '@/interfaces/card';
 import { creaturesByRarity } from '@/lib/catalog';
 
+// Contributions already include commits, PRs, issues and reviews as GitHub counts them,
+// so they are the base. Merged PRs, reviews and the longest streak add on top.
 export function scoreOf(stats: YearStats): number {
-  return stats.commits + 4 * stats.mergedPrs + 2 * stats.issues + 2 * stats.reviews;
+  return stats.contributions + 3 * stats.mergedPrs + 2 * stats.reviews + stats.longestStreak;
 }
 
 export function rarityFor(score: number, login: string): Rarity {

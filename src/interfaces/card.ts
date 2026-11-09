@@ -8,10 +8,16 @@ export interface Creature {
 }
 
 export interface YearStats {
+  // Headline total: GitHub's own contribution graph count for the year.
+  contributions: number;
   commits: number;
   mergedPrs: number;
   issues: number;
   reviews: number;
+  activeDays: number;
+  longestStreak: number;
+  // Contribution count for each day of the year, in order (365 entries; future days are 0).
+  days: number[];
 }
 
 export interface PulledCard {

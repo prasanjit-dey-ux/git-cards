@@ -1,4 +1,8 @@
 import type { YearStats } from '@/interfaces/card';
+import { fetchCalendar, GithubError, type CalendarStats } from '@/lib/calendar';
+
+export { GithubError };
+export type { GithubErrorCode } from '@/lib/calendar';
 
 const GITHUB_API = 'https://api.github.com';
 const YEAR_RANGE = '2026-01-01..2026-12-31';
@@ -26,22 +30,11 @@ const GRAPHQL_QUERY = `query($login: String!, $from: DateTime!, $to: DateTime!) 
       restrictedContributionsCount
       totalIssueContributions
       totalPullRequestReviewContributions
+      contributionCalendar { totalContributions }
     }
     pullRequests(states: MERGED) { totalCount }
   }
 }`;
-
-export type GithubErrorCode = 'not_found' | 'rate_limited' | 'upstream';
-
-export class GithubError extends Error {
-  readonly code: GithubErrorCode;
-
-  constructor(code: GithubErrorCode, message: string) {
-    super(message);
-    this.name = 'GithubError';
-    this.code = code;
-  }
-}
 
 interface GithubUserResponse {
   login: string;
@@ -64,6 +57,9 @@ interface GithubGraphQLResponse {
         restrictedContributionsCount: number;
         totalIssueContributions: number;
         totalPullRequestReviewContributions: number;
+        contributionCalendar: {
+          totalContributions: number;
+        };
       };
       pullRequests: {
         totalCount: number;
@@ -85,6 +81,15 @@ export interface GithubUserData {
 export interface FetchYearResult {
   user: GithubUserData;
   stats: YearStats;
+}
+
+// The contribution graph is best-effort: if it fails, the card still renders from the API numbers.
+async function calendarOrNull(login: string): Promise<CalendarStats | null> {
+  try {
+    return await fetchCalendar(login);
+  } catch {
+    return null;
+  }
 }
 
 function getHeaders(): HeadersInit {
@@ -127,11 +132,13 @@ async function fetchYearGraphQL(login: string): Promise<FetchYearResult> {
 
   let graphqlRes: Response;
   let prsRes: Response;
+  let calendar: CalendarStats | null;
 
   try {
-    [graphqlRes, prsRes] = await Promise.all([
+    [graphqlRes, prsRes, calendar] = await Promise.all([
       fetch(ENDPOINTS.graphql, graphqlFetchOptions),
       fetch(ENDPOINTS.mergedPrs(login), prsFetchOptions),
+      calendarOrNull(login),
     ]);
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Network failure reaching GitHub API';
@@ -187,6 +194,10 @@ async function fetchYearGraphQL(login: string): Promise<FetchYearResult> {
   const issues = user.contributionsCollection?.totalIssueContributions ?? 0;
   const reviews = user.contributionsCollection?.totalPullRequestReviewContributions ?? 0;
   const mergedPrs = prsData.total_count ?? 0;
+  // The GraphQL total can be larger than the graph we scrape (it sees private contributions for the
+  // token's owner), so take whichever is bigger.
+  const graphqlTotal = user.contributionsCollection?.contributionCalendar?.totalContributions ?? 0;
+  const contributions = Math.max(graphqlTotal, calendar?.total ?? 0);
 
   return {
     user: {
@@ -195,10 +206,14 @@ async function fetchYearGraphQL(login: string): Promise<FetchYearResult> {
       avatarUrl: user.avatarUrl,
     },
     stats: {
+      contributions,
       commits,
       mergedPrs,
       issues,
       reviews,
+      activeDays: calendar?.activeDays ?? 0,
+      longestStreak: calendar?.longestStreak ?? 0,
+      days: calendar?.days ?? [],
     },
   };
 }
@@ -216,14 +231,16 @@ async function fetchYearRest(login: string): Promise<FetchYearResult> {
   let prsRes: Response;
   let issuesRes: Response;
   let reviewsRes: Response;
+  let calendar: CalendarStats | null;
 
   try {
-    [userRes, commitsRes, prsRes, issuesRes, reviewsRes] = await Promise.all([
+    [userRes, commitsRes, prsRes, issuesRes, reviewsRes, calendar] = await Promise.all([
       fetch(ENDPOINTS.user(login), fetchOptions),
       fetch(ENDPOINTS.commits(login), fetchOptions),
       fetch(ENDPOINTS.mergedPrs(login), fetchOptions),
       fetch(ENDPOINTS.issues(login), fetchOptions),
       fetch(ENDPOINTS.reviews(login), fetchOptions),
+      calendarOrNull(login),
     ]);
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Network failure reaching GitHub API';
@@ -274,6 +291,12 @@ async function fetchYearRest(login: string): Promise<FetchYearResult> {
   // Setting GITHUB_TOKEN enables GitHub GraphQL for exact contribution counts.
   // Without a token, we filter merge commits via `merge:false` and cap commits at 20,000.
   const commits = Math.min(commitsData.total_count ?? 0, 20000);
+  const mergedPrs = prsData.total_count ?? 0;
+  const issues = issuesData.total_count ?? 0;
+  const reviews = reviewsData.total_count ?? 0;
+
+  // Search undercounts, so the graph total wins. Without it, fall back to the sum of the search counts.
+  const contributions = calendar ? calendar.total : commits + mergedPrs + issues + reviews;
 
   return {
     user: {
@@ -282,10 +305,14 @@ async function fetchYearRest(login: string): Promise<FetchYearResult> {
       avatarUrl: userData.avatar_url,
     },
     stats: {
+      contributions,
       commits,
-      mergedPrs: prsData.total_count ?? 0,
-      issues: issuesData.total_count ?? 0,
-      reviews: reviewsData.total_count ?? 0,
+      mergedPrs,
+      issues,
+      reviews,
+      activeDays: calendar?.activeDays ?? 0,
+      longestStreak: calendar?.longestStreak ?? 0,
+      days: calendar?.days ?? [],
     },
   };
 }
