@@ -67,8 +67,11 @@ export const copy = {
       `I pulled ${name} (${rarity}) from my 2026 commits. Open yours at ${origin}`,
   },
   stats: {
+    contributions: 'Contributions',
     commits: 'Commits',
     mergedPrs: 'Merged PRs',
+    longestStreak: 'Day streak',
+    activeDays: 'Active days',
     issues: 'Issues',
     reviews: 'Reviews',
     score: 'Score',

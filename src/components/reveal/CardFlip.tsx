@@ -152,7 +152,7 @@ interface CardInfoProps {
 function CardInfo({ card, onAgain }: CardInfoProps) {
   const [shareState, setShareState] = useState<'idle' | 'copied' | 'failed'>('idle');
   const [preparing, setPreparing] = useState(false);
-  const { creature, rarity, stats, score, login } = card;
+  const { creature, rarity, stats, login } = card;
   const rarityName = copy.rarities[rarity].name;
   const slug = creature.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
@@ -182,11 +182,10 @@ function CardInfo({ card, onAgain }: CardInfoProps) {
   }
 
   const statItems = [
-    { label: copy.stats.commits, value: stats.commits },
+    { label: copy.stats.contributions, value: stats.contributions },
     { label: copy.stats.mergedPrs, value: stats.mergedPrs },
-    { label: copy.stats.issues, value: stats.issues },
-    { label: copy.stats.reviews, value: stats.reviews },
-    { label: copy.stats.score, value: score },
+    { label: copy.stats.longestStreak, value: stats.longestStreak },
+    { label: copy.stats.activeDays, value: stats.activeDays },
   ];
 
   async function copyShare() {
@@ -207,7 +206,7 @@ function CardInfo({ card, onAgain }: CardInfoProps) {
         </p>
         <h2 className="mt-1 font-display text-3xl text-silver">{creature.name}</h2>
       </div>
-      <dl className="grid w-full grid-cols-5 gap-2 font-mono tabular-nums">
+      <dl className="grid w-full grid-cols-4 gap-2 font-mono tabular-nums">
         {statItems.map((item) => (
           <div key={item.label} className="flex flex-col gap-1">
             <dt className="text-[10px] uppercase tracking-wider text-mist">{item.label}</dt>
