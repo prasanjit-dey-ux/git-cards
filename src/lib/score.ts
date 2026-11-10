@@ -14,16 +14,16 @@ export function rarityFor(score: number, login: string): Rarity {
     return 'unique';
   }
 
-  if (score < 150) {
+  if (score < 200) {
     return 'common';
   }
-  if (score < 500) {
+  if (score < 700) {
     return 'rare';
   }
-  if (score < 1200) {
+  if (score < 2000) {
     return 'epic';
   }
-  if (score < 3000) {
+  if (score < 5000) {
     return 'legendary';
   }
   return 'mythic';
