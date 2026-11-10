@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { useEffect, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { copy } from '@/content/copy';
 import { composeCard } from '@/lib/compose-card';
 import type { PulledCard, Rarity } from '@/interfaces/card';
@@ -214,6 +214,9 @@ function CardInfo({ card, onAgain }: CardInfoProps) {
   const [shareState, setShareState] = useState<'idle' | 'copied' | 'failed'>('idle');
   const [preparing, setPreparing] = useState(false);
   const [canShare, setCanShare] = useState(false);
+  // The composed card PNG, kicked off at mount so navigator.share can run
+  // inside the user gesture before composing moves it out of the gesture.
+  const composingRef = useRef<Promise<Blob> | null>(null);
   const { creature, rarity, stats, login } = card;
   const rarityName = copy.rarities[rarity].name;
   const slug = creature.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
@@ -224,6 +227,15 @@ function CardInfo({ card, onAgain }: CardInfoProps) {
       setCanShare(true);
     }
   }, []);
+
+  useEffect(() => {
+    // Safari requires navigator.share to run inside the user gesture, so
+    // compose as early as possible and keep the promise for handleShare.
+    composingRef.current = composeCard(card);
+    // Composing errors are handled in handleShare, which falls back to a
+    // text-only share; swallow them here to keep the promise unhandled-free.
+    composingRef.current.catch(() => {});
+  }, [card]);
 
   function handleShareOnX() {
     const shareUrl = `${window.location.origin}/u/${encodeURIComponent(login)}`;
@@ -248,16 +260,37 @@ function CardInfo({ card, onAgain }: CardInfoProps) {
   async function handleShare() {
     const shareUrl = `${window.location.origin}/u/${encodeURIComponent(login)}`;
     const text = copy.reveal.shareText(creature.name, rarityName);
+    if (preparing) return;
+    setPreparing(true);
     try {
-      await navigator.share({
-        title: 'Commit Creatures',
-        text,
-        url: shareUrl,
-      });
+      // Start composing now if the mount-time warm-up has not run.
+      composingRef.current ??= composeCard(card);
+      const blob = await composingRef.current;
+      const file = new File([blob], `commit-creatures-${login}.png`, { type: 'image/png' });
+      if (navigator.canShare?.({ files: [file] })) {
+        // Some apps drop `url` when files are present, so put it in the text.
+        await navigator.share({
+          files: [file],
+          title: 'Commit Creatures',
+          text: `${text} ${shareUrl}`,
+        });
+      } else {
+        await navigator.share({ title: 'Commit Creatures', text, url: shareUrl });
+      }
     } catch (error) {
       if ((error as { name?: string })?.name === 'AbortError') {
         return;
       }
+      // Composing or the file share failed: fall back to a text-only share.
+      try {
+        await navigator.share({ title: 'Commit Creatures', text, url: shareUrl });
+      } catch (fallbackError) {
+        if ((fallbackError as { name?: string })?.name === 'AbortError') {
+          return;
+        }
+      }
+    } finally {
+      setPreparing(false);
     }
   }
 
@@ -317,7 +350,7 @@ function CardInfo({ card, onAgain }: CardInfoProps) {
           {copy.reveal.copyLink}
         </button>
         {canShare ? (
-          <button type="button" onClick={handleShare} className={BUTTON_CLASS}>
+          <button type="button" onClick={handleShare} disabled={preparing} className={BUTTON_CLASS}>
             {copy.reveal.share}
           </button>
         ) : null}
