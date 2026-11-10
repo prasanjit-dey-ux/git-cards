@@ -1,9 +1,7 @@
 import { NextResponse } from 'next/server';
 import type { CardError, PulledCard } from '@/interfaces/card';
-import { fetchYear, GithubError } from '@/lib/github';
-import { pickCreature, rarityFor, scoreOf } from '@/lib/score';
-
-const HANDLE_REGEX = /^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i;
+import { getCard, HANDLE_REGEX } from '@/lib/card';
+import { GithubError } from '@/lib/github';
 
 export async function GET(request: Request): Promise<NextResponse<PulledCard | CardError>> {
   const { searchParams } = new URL(request.url);
@@ -20,22 +18,7 @@ export async function GET(request: Request): Promise<NextResponse<PulledCard | C
   }
 
   try {
-    const { user: githubUser, stats } = await fetchYear(user);
-    const score = scoreOf(stats);
-    const rarity = rarityFor(score, githubUser.login);
-    const creature = pickCreature(githubUser.login, rarity);
-
-    const card: PulledCard = {
-      login: githubUser.login,
-      name: githubUser.name,
-      avatarUrl: githubUser.avatarUrl,
-      year: 2026,
-      stats,
-      score,
-      rarity,
-      creature,
-    };
-
+    const card = await getCard(user);
     return NextResponse.json<PulledCard>(card);
   } catch (err) {
     if (err instanceof GithubError) {
