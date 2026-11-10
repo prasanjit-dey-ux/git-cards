@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { useEffect, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { copy } from '@/content/copy';
 import { composeCard } from '@/lib/compose-card';
 import type { PulledCard, Rarity } from '@/interfaces/card';
@@ -152,9 +152,53 @@ interface CardInfoProps {
 function CardInfo({ card, onAgain }: CardInfoProps) {
   const [shareState, setShareState] = useState<'idle' | 'copied' | 'failed'>('idle');
   const [preparing, setPreparing] = useState(false);
+  const [canShare, setCanShare] = useState(false);
   const { creature, rarity, stats, login } = card;
   const rarityName = copy.rarities[rarity].name;
   const slug = creature.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+
+  useEffect(() => {
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- client-only feature check after mount
+      setCanShare(true);
+    }
+  }, []);
+
+  function handleShareOnX() {
+    const shareUrl = `${window.location.origin}/u/${encodeURIComponent(login)}`;
+    const text = copy.reveal.shareText(creature.name, rarityName);
+    window.open(
+      'https://x.com/intent/post?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(shareUrl),
+      '_blank',
+      'noopener,noreferrer'
+    );
+  }
+
+  async function handleCopyLink() {
+    const shareUrl = `${window.location.origin}/u/${encodeURIComponent(login)}`;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setShareState('copied');
+    } catch {
+      setShareState('failed');
+    }
+  }
+
+  async function handleShare() {
+    const shareUrl = `${window.location.origin}/u/${encodeURIComponent(login)}`;
+    const text = copy.reveal.shareText(creature.name, rarityName);
+    try {
+      await navigator.share({
+        title: 'Commit Creatures',
+        text,
+        url: shareUrl,
+      });
+    } catch (error) {
+      if ((error as { name?: string })?.name === 'AbortError') {
+        return;
+      }
+    }
+  }
 
   function saveBlob(href: string, filename: string) {
     const link = document.createElement('a');
@@ -188,16 +232,6 @@ function CardInfo({ card, onAgain }: CardInfoProps) {
     { label: copy.stats.activeDays, value: stats.activeDays },
   ];
 
-  async function copyShare() {
-    const text = copy.reveal.shareText(creature.name, rarityName, window.location.origin);
-    try {
-      await navigator.clipboard.writeText(text);
-      setShareState('copied');
-    } catch {
-      setShareState('failed');
-    }
-  }
-
   return (
     <div className="flex w-full max-w-md flex-col items-center gap-5 text-center">
       <div>
@@ -214,12 +248,20 @@ function CardInfo({ card, onAgain }: CardInfoProps) {
           </div>
         ))}
       </dl>
-      <div className="flex w-full flex-col gap-3 sm:flex-row sm:justify-center">
+      <div className="flex w-full flex-wrap justify-center gap-3 sm:justify-center">
+        <button type="button" onClick={handleShareOnX} className={BUTTON_CLASS}>
+          {copy.reveal.shareOnX}
+        </button>
+        <button type="button" onClick={handleCopyLink} className={BUTTON_CLASS}>
+          {copy.reveal.copyLink}
+        </button>
+        {canShare ? (
+          <button type="button" onClick={handleShare} className={BUTTON_CLASS}>
+            {copy.reveal.share}
+          </button>
+        ) : null}
         <button type="button" onClick={downloadCard} disabled={preparing} className={BUTTON_CLASS}>
           {preparing ? copy.reveal.preparingCard : copy.reveal.downloadCard}
-        </button>
-        <button type="button" onClick={copyShare} className={BUTTON_CLASS}>
-          {copy.reveal.copyShare}
         </button>
         <button type="button" onClick={onAgain} className={BUTTON_CLASS}>
           {copy.reveal.openAnother}

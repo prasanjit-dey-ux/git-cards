@@ -59,12 +59,14 @@ export const copy = {
     flipLabel: 'Reveal the creature',
     downloadCard: 'Download card',
     preparingCard: 'Preparing…',
-    copyShare: 'Copy share text',
-    copied: 'Copied to clipboard.',
+    shareOnX: 'Share on X',
+    copyLink: 'Copy link',
+    share: 'Share',
+    copied: 'Link copied.',
     copyFailed: 'Copy failed. Try again.',
     openAnother: 'Open another',
-    shareText: (name: string, rarity: string, origin: string) =>
-      `I pulled ${name} (${rarity}) from my 2026 commits. Open yours at ${origin}`,
+    shareText: (name: string, rarity: string) =>
+      `I pulled ${name} (${rarity}) from my 2026 commits. Open yours 👇`,
   },
   stats: {
     contributions: 'Contributions',
