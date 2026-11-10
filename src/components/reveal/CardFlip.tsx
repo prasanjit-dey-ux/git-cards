@@ -6,11 +6,18 @@ import { copy } from '@/content/copy';
 import { composeCard } from '@/lib/compose-card';
 import type { PulledCard, Rarity } from '@/interfaces/card';
 import { useTilt } from '@/components/reveal/useTilt';
+import { useSpringTilt } from '@/components/reveal/useSpringTilt';
+import HoloCardFront from '@/components/reveal/HoloCardFront';
 
 // A light, not a token colour: the white sheen that follows the pointer on the card front.
 const SHEEN_BACKGROUND =
   'radial-gradient(circle at var(--sx, 50%) var(--sy, 50%), rgb(255 255 255 / 0.18), transparent 55%)';
 const TILT_STYLE: CSSProperties = { transform: 'rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg))' };
+
+// Spring curve for the holo flip: a linear() easing sampled from a spring, so
+// the card overshoots slightly on both sides of the 180° flip.
+const HOLO_FLIP_TRANSITION =
+  'transform 700ms linear(0,0.055,0.193,0.378,0.577,0.767,0.93,1.056,1.142,1.19,1.205,1.195,1.167,1.13,1.089,1.05,1.016,0.99,0.972,0.961,0.958,0.96,0.965,0.973,0.981,0.989,0.996,1.002,1.006,1.008,1)';
 
 export const RARITY_TEXT: Record<Rarity, string> = {
   common: 'text-common',
@@ -38,11 +45,17 @@ interface CardFlipProps {
   flipped: boolean;
   onFlip: () => void;
   onAgain: () => void;
+  holo?: boolean;
 }
 
-export default function CardFlip({ card, flipped, onFlip, onAgain }: CardFlipProps) {
+export default function CardFlip({ card, flipped, onFlip, onAgain, holo = false }: CardFlipProps) {
   const { creature } = card;
   const tiltRef = useTilt<HTMLDivElement>();
+
+  // Holo is a fully separate code path: spring tilt, foil front, edge layers.
+  if (holo) {
+    return <HoloCardFlip card={card} flipped={flipped} onFlip={onFlip} onAgain={onAgain} />;
+  }
 
   return (
     <div className="flex w-full flex-col items-center gap-6 lg:flex-row lg:justify-center lg:gap-12">
@@ -55,6 +68,54 @@ export default function CardFlip({ card, flipped, onFlip, onAgain }: CardFlipPro
             >
               <CardBack card={card} flipped={flipped} onFlip={onFlip} />
               <CardFront name={creature.name} image={creature.image} />
+            </div>
+          </div>
+        </div>
+        {flipped ? null : (
+          <button
+            type="button"
+            onClick={onFlip}
+            className="cursor-pointer rounded-md px-3 py-2 font-mono text-xs uppercase tracking-[0.2em] text-mist transition-colors hover:text-silver focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-eye"
+          >
+            {copy.reveal.tapToReveal}
+          </button>
+        )}
+      </div>
+      {flipped ? <CardInfo card={card} onAgain={onAgain} /> : null}
+    </div>
+  );
+}
+
+interface HoloCardFlipProps {
+  card: PulledCard;
+  flipped: boolean;
+  onFlip: () => void;
+  onAgain: () => void;
+}
+
+function HoloCardFlip({ card, flipped, onFlip, onAgain }: HoloCardFlipProps) {
+  const { creature } = card;
+  const tiltRef = useSpringTilt<HTMLDivElement>();
+
+  return (
+    <div className="flex w-full flex-col items-center gap-6 lg:flex-row lg:justify-center lg:gap-12">
+      <div className="flex shrink-0 flex-col items-center gap-6">
+        <div className="animate-card-in relative w-[min(86vw,calc(64svh*2/3),400px)] aspect-[2/3] [perspective:1200px]">
+          <div ref={tiltRef} className="group relative size-full [transform-style:preserve-3d]" style={TILT_STYLE}>
+            <div
+              className="relative size-full [transform-style:preserve-3d]"
+              style={{
+                transform: flipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
+                transition: HOLO_FLIP_TRANSITION,
+              }}
+            >
+              {/* Stacked dark copies behind the card: real thickness while tilting.
+                  (pointer: coarse) renders only the first one, via CSS. */}
+              {[1, 2, 3].map((n) => (
+                <i key={n} aria-hidden className="holo-edge" style={{ transform: `translateZ(-${n * 1.5}px)` }} />
+              ))}
+              <CardBack card={card} flipped={flipped} onFlip={onFlip} />
+              <HoloCardFront name={creature.name} image={creature.image} rarity={card.rarity} />
             </div>
           </div>
         </div>

@@ -23,9 +23,10 @@ function prefersReducedMotion(): boolean {
 interface RevealStageProps {
   card: PulledCard;
   onClose: () => void;
+  holo?: boolean;
 }
 
-export default function RevealStage({ card, onClose }: RevealStageProps) {
+export default function RevealStage({ card, onClose, holo = false }: RevealStageProps) {
   const [stage, setStage] = useState<Stage>(() => (prefersReducedMotion() ? 'back' : 'pack'));
   const videoRef = useRef<HTMLVideoElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -152,7 +153,7 @@ export default function RevealStage({ card, onClose }: RevealStageProps) {
         <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col items-center justify-center px-4 pb-24 pt-20 lg:max-w-5xl">
           {showCard ? null : <PackSlice phase={packPhase} onTear={handleTear} />}
           {showCard ? (
-            <CardFlip card={card} flipped={stage === 'flipped'} onFlip={handleFlip} onAgain={onClose} />
+            <CardFlip card={card} flipped={stage === 'flipped'} onFlip={handleFlip} onAgain={onClose} holo={holo} />
           ) : null}
         </div>
       </div>
