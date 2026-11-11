@@ -111,10 +111,11 @@ function HoloCardFlip({ card, flipped, onFlip, onAgain }: HoloCardFlipProps) {
             >
               {/* Stacked dark copies behind the card: real thickness while tilting.
                   (pointer: coarse) renders only the first one, via CSS. */}
-              {[1, 2, 3].map((n) => (
-                <i key={n} aria-hidden className="holo-edge" style={{ transform: `translateZ(-${n * 1.5}px)` }} />
+              {[-1, 0, 1].map((n) => (
+                <i key={n} aria-hidden className="holo-edge" style={{ transform: `translateZ(${n * 1.5}px)` }} />
               ))}
-              <CardBack card={card} flipped={flipped} onFlip={onFlip} />
+              {/* Faces sit outside the slab stack (±3px) so neither side is covered after the flip. */}
+              <CardBack card={card} flipped={flipped} onFlip={onFlip} depth={3} />
               <HoloCardFront name={creature.name} image={creature.image} rarity={card.rarity} />
             </div>
           </div>
@@ -138,9 +139,10 @@ interface CardBackProps {
   card: PulledCard;
   flipped: boolean;
   onFlip: () => void;
+  depth?: number;
 }
 
-function CardBack({ card, flipped, onFlip }: CardBackProps) {
+function CardBack({ card, flipped, onFlip, depth }: CardBackProps) {
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
@@ -158,6 +160,7 @@ function CardBack({ card, flipped, onFlip }: CardBackProps) {
         if (!flipped) onFlip();
       }}
       onKeyDown={handleKeyDown}
+      style={depth ? { transform: `translateZ(${depth}px)` } : undefined}
       className="@container absolute inset-0 cursor-pointer [backface-visibility:hidden] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-eye"
     >
       <div className="absolute left-1/2 top-[49.2%] aspect-square w-[62.8%] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full">

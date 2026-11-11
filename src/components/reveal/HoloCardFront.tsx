@@ -16,7 +16,7 @@ interface HoloCardFrontProps {
 export default function HoloCardFront({ name, image, rarity }: HoloCardFrontProps) {
   return (
     <div
-      className={`holo-card holo-${rarity} absolute inset-0 [backface-visibility:hidden] [transform:rotateY(180deg)]`}
+      className={`holo-card holo-${rarity} absolute inset-0 [backface-visibility:hidden] [transform:rotateY(180deg)_translateZ(3px)]`}
     >
       <div className="absolute inset-[7.1%_8.7%_8.8%_8.7%]">
         <Image src={image} alt={name} fill sizes="(min-width: 768px) 360px, 50vw" className="object-cover" />
