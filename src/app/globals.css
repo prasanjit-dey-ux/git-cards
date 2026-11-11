@@ -160,11 +160,10 @@ body {
 /* v3 holo foil: inspired by holo.yashb.xyz. Pure CSS layers, driven by --px/--py/--hyp from useSpringTilt. */
 .holo-card{--rainbow:repeating-linear-gradient(110deg,#ff7aa8 0%,#ffcf6b 5%,#a8ff8a 10%,#6be2ff 15%,#9b8cff 20%,#ff7aa8 25%);
   --glitter:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.8' seed='7' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 14 0 0 0 -8.6'/></filter><rect width='160' height='160' filter='url(%23g)'/></svg>")}
-.holo-foil,.holo-glare,.holo-glaze{position:absolute;inset:0;pointer-events:none;border-radius:4%}
+.holo-foil,.holo-glare{position:absolute;inset:0;pointer-events:none;border-radius:4%}
 .holo-foil{background:var(--rainbow) calc(var(--px,50)*1%) calc(var(--py,50)*1%)/400% 400%;mix-blend-mode:color-dodge;opacity:calc(.25 + var(--hyp,0)*.55);filter:brightness(.7) contrast(1.5) saturate(1.4)}
 .holo-foil::after{content:"";position:absolute;inset:0;background:inherit;mask:var(--glitter) 0 0/140px 140px;filter:brightness(1.8)}
 .holo-glare{background:radial-gradient(farthest-corner circle at calc(var(--px,50)*1%) calc(var(--py,50)*1%),rgb(255 255 255/.55),rgb(255 255 255/.08) 38%,rgb(0 0 0/.2));mix-blend-mode:overlay;opacity:calc(.15 + var(--hyp,0)*.45)}
-.holo-glaze{background:linear-gradient(112deg,#0000 44%,rgb(255 255 255/.28) 44.4%,rgb(255 255 255/.08) 52%,#0000 52.4%) calc((100 - var(--px,50))*1%) 0/220% 100%;mask:linear-gradient(#000 30%,#0000 88%)}
 /* rarity ladder */
 .holo-common .holo-foil{inset:7.1% 8.7% 8.8%;mask:var(--glitter) 0 0/110px 110px;opacity:calc(.45 + var(--hyp,0)*.4)}
 .holo-common .holo-foil::after{display:none}
@@ -174,4 +173,4 @@ body {
 /* card edge: stacked copies behind the card show real thickness when tilted */
 .holo-edge{position:absolute;inset:0;border-radius:4%;background:#1a2233;pointer-events:none}
 @media (pointer:coarse){.holo-edge:nth-of-type(n+2){display:none}}
-@media (prefers-reduced-motion: reduce){.holo-foil,.holo-glare,.holo-glaze{opacity:.2}}
+@media (prefers-reduced-motion: reduce){.holo-foil,.holo-glare{opacity:.2}}

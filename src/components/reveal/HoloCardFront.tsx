@@ -9,7 +9,7 @@ interface HoloCardFrontProps {
 
 /**
  * Card front for the holo variant. Same art sleeve and backface handling as
- * CardFront, plus three pure-CSS overlay layers (foil, glare, glaze) driven by
+ * CardFront, plus two pure-CSS overlay layers (foil, glare) driven by
  * the --px/--py/--hyp variables written by useSpringTilt. Rarity picks the
  * foil intensity ladder via the holo-${rarity} class.
  */
@@ -30,7 +30,6 @@ export default function HoloCardFront({ name, image, rarity }: HoloCardFrontProp
       />
       <i aria-hidden className="holo-foil" />
       <i aria-hidden className="holo-glare" />
-      <i aria-hidden className="holo-glaze" />
     </div>
   );
 }
