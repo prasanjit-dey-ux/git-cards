@@ -18,7 +18,13 @@ export default function AllCardsPage() {
   const total = ORDER.reduce((sum, r) => sum + creaturesByRarity(r).length, 0);
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 pb-24 pt-8 md:px-10">
+    <main className="relative isolate min-h-svh">
+      {/* Same nebula backdrop as the home page and the reveal, fixed so it stays put while the grid scrolls. */}
+      <div aria-hidden="true" className="fixed inset-0 -z-10">
+        <Image src="/bg/hero.webp" alt="" fill priority sizes="100vw" className="object-cover" />
+        <div className="absolute inset-0 bg-ink/55" />
+      </div>
+      <div className="mx-auto w-full max-w-7xl px-4 pb-24 pt-8 md:px-10">
       <header className="flex items-center justify-between gap-4">
         <Link
           href="/"
@@ -35,6 +41,24 @@ export default function AllCardsPage() {
         Every creature in the 2026 set. Your score picks the rarity; your handle picks the creature.
       </p>
 
+      <section aria-labelledby="how" className="mt-10 max-w-3xl rounded-xl border border-line bg-ink-2/70 p-5 backdrop-blur-sm md:p-6">
+        <h2 id="how" className="font-display text-xl text-silver">How rarity works</h2>
+        <p className="mt-2 text-sm leading-relaxed text-mist">
+          We read your 2026 GitHub activity and score it: every contribution counts 1 point, each merged pull request
+          3, each review 2, and your longest daily streak adds its length. The score sets your rarity tier. Within that
+          tier, your handle picks one creature, so you always pull the same card.
+        </p>
+        <ul className="mt-4 grid grid-cols-1 gap-x-6 gap-y-2 font-mono text-xs sm:grid-cols-2">
+          {ORDER.map((r) => (
+            <li key={r} className="flex items-center gap-2">
+              <span aria-hidden="true" className={`size-2 rounded-full ${RARITY_DOT[r]}`} />
+              <span className={RARITY_TEXT[r]}>{copy.rarities[r].name}</span>
+              <span className="text-mist">{copy.rarities[r].odds}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       {ORDER.map((rarity) => {
         const cards = creaturesByRarity(rarity);
         if (cards.length === 0) return null;
@@ -49,7 +73,7 @@ export default function AllCardsPage() {
                 {copy.rarities[rarity].odds} · {cards.length} {cards.length === 1 ? 'card' : 'cards'}
               </span>
             </div>
-            <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+            <ul className="mt-5 grid grid-cols-1 gap-6 min-[420px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
               {cards.map((c) => (
                 <li key={c.id} className="flex flex-col gap-2">
                   <div className="relative aspect-[2/3] overflow-hidden rounded-lg">
@@ -57,17 +81,18 @@ export default function AllCardsPage() {
                       src={c.image}
                       alt={c.name}
                       fill
-                      sizes="(min-width: 1024px) 180px, (min-width: 640px) 30vw, 45vw"
+                      sizes="(min-width: 1024px) 300px, (min-width: 768px) 33vw, (min-width: 420px) 50vw, 100vw"
                       className="object-cover transition-transform duration-300 hover:scale-[1.03]"
                     />
                   </div>
-                  <p className="truncate font-mono text-xs text-mist">{c.name}</p>
+                  <p className="truncate font-mono text-sm text-silver">{c.name}</p>
                 </li>
               ))}
             </ul>
           </section>
         );
       })}
+      </div>
     </main>
   );
 }

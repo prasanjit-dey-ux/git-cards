@@ -1,7 +1,6 @@
 import Image from 'next/image';
 import { copy } from '@/content/copy';
 import HandleForm from './HandleForm';
-import RarityRow from './RarityRow';
 import TopNav from './TopNav';
 
 interface HeroProps {
@@ -55,7 +54,6 @@ export default function Hero({ busy, error, onSubmit }: HeroProps) {
             </div>
           </div>
         </div>
-        <RarityRow />
       </section>
     </>
   );

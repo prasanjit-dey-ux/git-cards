@@ -1,7 +1,6 @@
 import Image from 'next/image';
 import { copy } from '@/content/copy';
 import HandleForm from './HandleForm';
-import RarityRow from './RarityRow';
 import TopNav from './TopNav';
 
 interface HeroCenteredProps {
@@ -40,7 +39,6 @@ export default function HeroCentered({ busy, error, onSubmit }: HeroCenteredProp
           <HandleForm busy={busy} error={error} onSubmit={onSubmit} align="center" />
         </div>
       </div>
-      <RarityRow className="absolute inset-x-0 bottom-6 mx-auto w-full max-w-6xl px-4 md:px-10" />
     </section>
   );
 }
