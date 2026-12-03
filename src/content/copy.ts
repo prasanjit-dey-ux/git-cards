@@ -44,7 +44,7 @@ export const copy = {
   } satisfies Record<Rarity, { name: string; odds: string }>,
   reveal: {
     dialogLabel: 'Pack opening',
-    close: 'Close',
+    close: 'Back',
     skip: 'Skip',
     sliceHint: 'Slice across the top to open',
     packLabel: 'Booster pack. Slice across the top, or press Enter to tear it open.',
