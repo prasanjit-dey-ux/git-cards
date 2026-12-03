@@ -18,6 +18,10 @@ export interface YearStats {
   longestStreak: number;
   // Contribution count for each day of the year, in order (365 entries; future days are 0).
   days: number[];
+  // Total stars across the user's own non-fork public repos.
+  stars?: number;
+  // Top languages by code size across own non-fork repos, percent sums to ~100, max 5 entries.
+  languages?: Array<{ name: string; color: string; percent: number }>;
 }
 
 export interface PulledCard {

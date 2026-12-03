@@ -33,6 +33,9 @@ const GRAPHQL_QUERY = `query($login: String!, $from: DateTime!, $to: DateTime!) 
       contributionCalendar { totalContributions }
     }
     pullRequests(states: MERGED) { totalCount }
+    repositories(first: 100, ownerAffiliations: OWNER, isFork: false, privacy: PUBLIC, orderBy: {field: STARGAZERS, direction: DESC}) {
+      nodes { stargazerCount languages(first: 10, orderBy: {field: SIZE, direction: DESC}) { edges { size node { name color } } } }
+    }
   }
 }`;
 
@@ -44,6 +47,16 @@ interface GithubUserResponse {
 
 interface GithubSearchResponse {
   total_count: number;
+}
+
+interface GithubRepoNode {
+  stargazerCount: number;
+  languages: {
+    edges: Array<{
+      size: number;
+      node: { name: string; color: string | null };
+    }>;
+  } | null;
 }
 
 interface GithubGraphQLResponse {
@@ -64,6 +77,9 @@ interface GithubGraphQLResponse {
       pullRequests: {
         totalCount: number;
       };
+      repositories: {
+        nodes: Array<GithubRepoNode | null>;
+      };
     } | null;
   };
   errors?: Array<{
@@ -81,6 +97,37 @@ export interface GithubUserData {
 export interface FetchYearResult {
   user: GithubUserData;
   stats: YearStats;
+}
+
+// Sums stars and per-language code size across repos; returns the top 5 languages by share.
+export function summariseRepos(nodes: Array<GithubRepoNode | null>): Pick<YearStats, 'stars' | 'languages'> {
+  let stars = 0;
+  const sizes = new Map<string, { size: number; color: string | null }>();
+
+  for (const repo of nodes ?? []) {
+    if (!repo) continue;
+    stars += repo.stargazerCount ?? 0;
+    for (const edge of repo.languages?.edges ?? []) {
+      const name = edge.node.name;
+      const entry = sizes.get(name) ?? { size: 0, color: edge.node.color ?? null };
+      entry.size += edge.size;
+      sizes.set(name, entry);
+    }
+  }
+
+  let totalSize = 0;
+  for (const entry of sizes.values()) totalSize += entry.size;
+
+  const languages = [...sizes.entries()]
+    .sort((a, b) => b[1].size - a[1].size)
+    .slice(0, 5)
+    .map(([name, entry]) => ({
+      name,
+      color: entry.color ?? '#8b949e',
+      percent: totalSize > 0 ? Math.round((entry.size / totalSize) * 100) : 0,
+    }));
+
+  return { stars, languages };
 }
 
 // The contribution graph is best-effort: if it fails, the card still renders from the API numbers.
@@ -198,6 +245,7 @@ async function fetchYearGraphQL(login: string): Promise<FetchYearResult> {
   // token's owner), so take whichever is bigger.
   const graphqlTotal = user.contributionsCollection?.contributionCalendar?.totalContributions ?? 0;
   const contributions = Math.max(graphqlTotal, calendar?.total ?? 0);
+  const { stars, languages } = summariseRepos(user.repositories?.nodes ?? []);
 
   return {
     user: {
@@ -214,6 +262,8 @@ async function fetchYearGraphQL(login: string): Promise<FetchYearResult> {
       activeDays: calendar?.activeDays ?? 0,
       longestStreak: calendar?.longestStreak ?? 0,
       days: calendar?.days ?? [],
+      stars,
+      languages,
     },
   };
 }
