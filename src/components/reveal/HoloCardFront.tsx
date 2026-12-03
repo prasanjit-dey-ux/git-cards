@@ -30,6 +30,7 @@ export default function HoloCardFront({ name, image, rarity }: HoloCardFrontProp
       />
       <i aria-hidden className="holo-foil" />
       <i aria-hidden className="holo-glare" />
+      <i aria-hidden className="holo-sweep" />
     </div>
   );
 }

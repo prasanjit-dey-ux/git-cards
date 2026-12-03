@@ -164,6 +164,10 @@ body {
 .holo-foil{background:var(--rainbow) calc(var(--px,50)*1%) calc(var(--py,50)*1%)/400% 400%;mix-blend-mode:color-dodge;opacity:calc(.25 + var(--hyp,0)*.55);filter:brightness(.7) contrast(1.5) saturate(1.4)}
 .holo-foil::after{content:"";position:absolute;inset:0;background:inherit;mask:var(--glitter) 0 0/140px 140px;filter:brightness(1.8)}
 .holo-glare{background:radial-gradient(farthest-corner circle at calc(var(--px,50)*1%) calc(var(--py,50)*1%),rgb(255 255 255/.55),rgb(255 255 255/.08) 38%,rgb(0 0 0/.2));mix-blend-mode:overlay;opacity:calc(.15 + var(--hyp,0)*.45)}
+/* hover sweep: one diagonal band of light travels top-left to bottom-right */
+.holo-sweep{position:absolute;inset:0;pointer-events:none;border-radius:4%;overflow:hidden;mix-blend-mode:soft-light;background:linear-gradient(135deg,#0000 35%,rgb(255 255 255/.7) 50%,#0000 65%) no-repeat;background-size:300% 300%;background-position:100% 100%;opacity:0}
+.holo-card:hover .holo-sweep{animation:holo-sweep 1.1s cubic-bezier(.4,0,.2,1)}
+@keyframes holo-sweep{0%{background-position:100% 100%;opacity:1}100%{background-position:0% 0%;opacity:1}}
 /* rarity ladder */
 .holo-common .holo-foil{inset:7.1% 8.7% 8.8%;mask:var(--glitter) 0 0/110px 110px;opacity:calc(.45 + var(--hyp,0)*.4)}
 .holo-common .holo-foil::after{display:none}
@@ -173,4 +177,4 @@ body {
 /* card edge: stacked copies behind the card show real thickness when tilted */
 .holo-edge{position:absolute;inset:0;border-radius:4%;background:#1a2233;pointer-events:none}
 @media (pointer:coarse){.holo-edge:nth-of-type(n+2){display:none}}
-@media (prefers-reduced-motion: reduce){.holo-foil,.holo-glare{opacity:.2}}
+@media (prefers-reduced-motion: reduce){.holo-foil,.holo-glare{opacity:.2}.holo-card:hover .holo-sweep{animation:none}}
