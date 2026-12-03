@@ -159,7 +159,7 @@ body {
 
 /* holo foil (inspired by holo.yashb.xyz), driven by --px/--py/--hyp from useSpringTilt.
    Toned down: --holo-k scales every foil opacity (1 = original strength). */
-.holo-card{--holo-k:.45;--rainbow:repeating-linear-gradient(110deg,#ff7aa8 0%,#ffcf6b 5%,#a8ff8a 10%,#6be2ff 15%,#9b8cff 20%,#ff7aa8 25%);
+.holo-card{--holo-k:.6;--rainbow:repeating-linear-gradient(110deg,#ff7aa8 0%,#ffcf6b 5%,#a8ff8a 10%,#6be2ff 15%,#9b8cff 20%,#ff7aa8 25%);
   --glitter:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.8' seed='7' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 14 0 0 0 -8.6'/></filter><rect width='160' height='160' filter='url(%23g)'/></svg>")}
 .holo-foil{position:absolute;inset:0;pointer-events:none;border-radius:4%}
 .holo-foil{background:var(--rainbow) calc(var(--px,50)*1%) calc(var(--py,50)*1%)/400% 400%;mix-blend-mode:color-dodge;opacity:calc((.25 + var(--hyp,0)*.55)*var(--holo-k));filter:brightness(.7) contrast(1.5) saturate(1.4)}
@@ -170,15 +170,10 @@ body {
 .holo-rare .holo-foil{opacity:calc((.15 + var(--hyp,0)*.35)*var(--holo-k))}
 .holo-legendary .holo-foil,.holo-mythic .holo-foil,.holo-unique .holo-foil{mix-blend-mode:overlay;opacity:calc((.45 + var(--hyp,0)*.5)*var(--holo-k));
   background:repeating-conic-gradient(from calc(var(--px,50)*1deg) at 50% 40%,#0000 0 3deg,rgb(255 255 255/.4) 4deg 5deg,#0000 6deg 10deg),var(--rainbow) calc(var(--px,50)*1%) calc(var(--py,50)*1%)/400% 400%}
-/* card shine: two parallel diagonal light bands travel from the top of the card to the bottom, then pause; loops */
-.holo-shine{position:absolute;inset:0;pointer-events:none;border-radius:4%;overflow:hidden;mix-blend-mode:soft-light;
-  background:linear-gradient(150deg,#0000 38%,rgb(255 255 255/.75) 42%,#0000 46%,#0000 50%,rgb(255 255 255/.45) 52%,#0000 54%) no-repeat 0 100%/100% 300%;
-  animation:holo-shine 4.5s cubic-bezier(.45,0,.25,1) infinite}
-@keyframes holo-shine{0%{background-position:0 100%}55%,100%{background-position:0 0}}
 /* card edge: stacked copies behind the card show real thickness when tilted */
 .holo-edge{position:absolute;inset:0;border-radius:4%;background:#1a2233;pointer-events:none}
 @media (pointer:coarse){.holo-edge:nth-of-type(n+2){display:none}}
-@media (prefers-reduced-motion: reduce){.holo-shine{animation:none;opacity:0}.holo-foil{opacity:.15}}
+@media (prefers-reduced-motion: reduce){.holo-foil{opacity:.15}}
 
 /* pack swipe hint: line draws left to right behind a fingertip, then fades; loops */
 .slice-hint-line{transform-origin:left;animation:slice-line 1.8s cubic-bezier(.5,0,.3,1) infinite}

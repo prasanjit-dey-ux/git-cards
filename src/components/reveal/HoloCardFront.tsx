@@ -9,8 +9,7 @@ interface HoloCardFrontProps {
 
 /**
  * Card front for the holo variant. Same art sleeve and backface handling as
- * CardFront, plus the holo foil (.holo-foil, strength set by --holo-k, ladder by rarity)
- * and a looping diagonal shine (.holo-shine).
+ * CardFront, plus the holo foil (.holo-foil, strength set by --holo-k, ladder by rarity).
  */
 export default function HoloCardFront({ name, image, rarity }: HoloCardFrontProps) {
   return (
@@ -28,7 +27,6 @@ export default function HoloCardFront({ name, image, rarity }: HoloCardFrontProp
         className="pointer-events-none object-contain"
       />
       <i aria-hidden className="holo-foil" />
-      <i aria-hidden className="holo-shine" />
     </div>
   );
 }
