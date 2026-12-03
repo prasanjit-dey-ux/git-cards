@@ -162,10 +162,15 @@ body {
   background:linear-gradient(150deg,#0000 38%,rgb(255 255 255/.75) 42%,#0000 46%,#0000 50%,rgb(255 255 255/.45) 52%,#0000 54%) no-repeat 0 100%/100% 300%;
   animation:holo-shine 4.5s cubic-bezier(.45,0,.25,1) infinite}
 @keyframes holo-shine{0%{background-position:0 100%}55%,100%{background-position:0 0}}
+/* rainbow foil: soft diagonal bands of colour across the whole card (like a holo trading card); shifts with tilt and drifts slowly */
+.holo-rainbow{position:absolute;inset:0;pointer-events:none;border-radius:4%;mix-blend-mode:color-dodge;opacity:.38;
+  background:repeating-linear-gradient(150deg,#ff6ec7 0%,#ffd36e 8%,#7dffb2 16%,#6ee0ff 24%,#b28cff 32%,#ff6ec7 40%) calc(var(--px,50)*1%) calc(var(--py,50)*1%)/300% 300%;
+  animation:holo-rainbow 9s linear infinite alternate}
+@keyframes holo-rainbow{from{filter:hue-rotate(0deg)}to{filter:hue-rotate(60deg)}}
 /* card edge: stacked copies behind the card show real thickness when tilted */
 .holo-edge{position:absolute;inset:0;border-radius:4%;background:#1a2233;pointer-events:none}
 @media (pointer:coarse){.holo-edge:nth-of-type(n+2){display:none}}
-@media (prefers-reduced-motion: reduce){.holo-shine{animation:none;opacity:0}}
+@media (prefers-reduced-motion: reduce){.holo-shine{animation:none;opacity:0}.holo-rainbow{animation:none}}
 
 /* pack swipe hint: line draws left to right behind a fingertip, then fades; loops */
 .slice-hint-line{transform-origin:left;animation:slice-line 1.8s cubic-bezier(.5,0,.3,1) infinite}

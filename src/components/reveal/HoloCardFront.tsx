@@ -7,7 +7,7 @@ interface HoloCardFrontProps {
 
 /**
  * Card front for the holo variant. Same art sleeve and backface handling as
- * CardFront, plus one looping diagonal shine layer (.holo-shine).
+ * CardFront, plus a rainbow foil layer (.holo-rainbow) and a looping diagonal shine (.holo-shine).
  */
 export default function HoloCardFront({ name, image }: HoloCardFrontProps) {
   return (
@@ -24,6 +24,7 @@ export default function HoloCardFront({ name, image }: HoloCardFrontProps) {
         sizes="(min-width: 768px) 420px, 62vw"
         className="pointer-events-none object-contain"
       />
+      <i aria-hidden className="holo-rainbow" />
       <i aria-hidden className="holo-shine" />
     </div>
   );
