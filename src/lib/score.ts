@@ -2,9 +2,16 @@ import type { Creature, Rarity, YearStats } from '@/interfaces/card';
 import { creaturesByRarity } from '@/lib/catalog';
 
 // Contributions already include commits, PRs, issues and reviews as GitHub counts them,
-// so they are the base. Merged PRs, reviews and the longest streak add on top.
+// so they are the base. Past FULL_CREDIT they count half: AI tools make raw commit volume cheap,
+// so merged PRs, reviews and the longest streak carry the top tiers.
+const FULL_CREDIT = 1000;
+
+export function contributionPoints(contributions: number): number {
+  return contributions <= FULL_CREDIT ? contributions : FULL_CREDIT + (contributions - FULL_CREDIT) / 2;
+}
+
 export function scoreOf(stats: YearStats): number {
-  return stats.contributions + 3 * stats.mergedPrs + 2 * stats.reviews + stats.longestStreak;
+  return Math.round(contributionPoints(stats.contributions) + 3 * stats.mergedPrs + 2 * stats.reviews + stats.longestStreak);
 }
 
 export function rarityFor(score: number, login: string): Rarity {
@@ -20,10 +27,10 @@ export function rarityFor(score: number, login: string): Rarity {
   if (score < 700) {
     return 'rare';
   }
-  if (score < 2000) {
+  if (score < 2500) {
     return 'epic';
   }
-  if (score < 5000) {
+  if (score < 6000) {
     return 'legendary';
   }
   return 'mythic';

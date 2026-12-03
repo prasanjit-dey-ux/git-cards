@@ -38,9 +38,9 @@ export const copy = {
   rarities: {
     common: { name: 'Common', odds: 'under 200 pts' },
     rare: { name: 'Rare', odds: '200 to 699 pts' },
-    epic: { name: 'Epic', odds: '700 to 1,999 pts' },
-    legendary: { name: 'Legendary', odds: '2,000 to 4,999 pts' },
-    mythic: { name: 'Mythic', odds: '5,000+ pts' },
+    epic: { name: 'Epic', odds: '700 to 2,499 pts' },
+    legendary: { name: 'Legendary', odds: '2,500 to 5,999 pts' },
+    mythic: { name: 'Mythic', odds: '6,000+ pts' },
     unique: { name: 'Unique', odds: '1 of 1' },
   } satisfies Record<Rarity, { name: string; odds: string }>,
   reveal: {

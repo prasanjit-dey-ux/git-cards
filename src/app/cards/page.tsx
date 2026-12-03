@@ -22,7 +22,7 @@ const STEPS = [
   },
   {
     title: 'Your year becomes a score',
-    body: 'Every contribution is a point. Merged pull requests and reviews are worth more, and a long streak adds a bonus on top.',
+    body: 'Every contribution is a point, up to 1,000; after that each counts half. Merged pull requests and reviews are worth more, and a long streak adds a bonus on top.',
   },
   {
     title: 'Score sets the rarity',
