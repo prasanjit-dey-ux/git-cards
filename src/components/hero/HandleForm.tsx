@@ -45,7 +45,7 @@ export default function HandleForm({ busy, error, onSubmit, align = 'start' }: H
           {copy.form.label}
         </label>
         <div className="flex flex-col gap-3 sm:flex-row">
-          <div className="flex min-w-0 flex-1 items-center rounded-md border border-line bg-ink-2 px-3 focus-within:border-mist has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-eye">
+          <div className="flex h-14 min-w-0 flex-1 items-center rounded-xl border border-line bg-ink-2 px-4 focus-within:border-mist has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-eye">
             <span aria-hidden="true" className="font-mono text-mist">
               {copy.form.prefix}
             </span>
