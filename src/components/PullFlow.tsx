@@ -16,6 +16,7 @@ type Outcome = { ok: true; card: PulledCard } | { ok: false; message: string };
 interface PullFlowProps {
   variant: 'split' | 'center';
   holo?: boolean;
+  wrapped?: boolean;
 }
 
 function wait(ms: number): Promise<void> {
@@ -47,7 +48,7 @@ async function requestCard(handle: string): Promise<Outcome> {
   }
 }
 
-export default function PullFlow({ variant, holo = false }: PullFlowProps) {
+export default function PullFlow({ variant, holo = false, wrapped = false }: PullFlowProps) {
   const [status, setStatus] = useState<Status>('idle');
   const [message, setMessage] = useState<string | null>(null);
   const [card, setCard] = useState<PulledCard | null>(null);
@@ -91,7 +92,7 @@ export default function PullFlow({ variant, holo = false }: PullFlowProps) {
       <div inert={revealOpen}>
         {variant === 'center' ? <HeroCentered {...heroProps} /> : <Hero {...heroProps} />}
       </div>
-      {revealOpen ? <RevealStage card={card} onClose={handleClose} holo={holo} /> : null}
+      {revealOpen ? <RevealStage card={card} onClose={handleClose} holo={holo} wrapped={wrapped} /> : null}
     </main>
   );
 }

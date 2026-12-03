@@ -8,6 +8,7 @@ import type { PulledCard, Rarity } from '@/interfaces/card';
 import { useTilt } from '@/components/reveal/useTilt';
 import { useSpringTilt } from '@/components/reveal/useSpringTilt';
 import HoloCardFront from '@/components/reveal/HoloCardFront';
+import WrappedStats from '@/components/reveal/WrappedStats';
 
 // A light, not a token colour: the white sheen that follows the pointer on the card front.
 const SHEEN_BACKGROUND =
@@ -46,15 +47,16 @@ interface CardFlipProps {
   onFlip: () => void;
   onAgain: () => void;
   holo?: boolean;
+  wrapped?: boolean;
 }
 
-export default function CardFlip({ card, flipped, onFlip, onAgain, holo = false }: CardFlipProps) {
+export default function CardFlip({ card, flipped, onFlip, onAgain, holo = false, wrapped = false }: CardFlipProps) {
   const { creature } = card;
   const tiltRef = useTilt<HTMLDivElement>();
 
   // Holo is a fully separate code path: spring tilt, foil front, edge layers.
   if (holo) {
-    return <HoloCardFlip card={card} flipped={flipped} onFlip={onFlip} onAgain={onAgain} />;
+    return <HoloCardFlip card={card} flipped={flipped} onFlip={onFlip} onAgain={onAgain} wrapped={wrapped} />;
   }
 
   return (
@@ -81,7 +83,7 @@ export default function CardFlip({ card, flipped, onFlip, onAgain, holo = false 
           </button>
         )}
       </div>
-      {flipped ? <CardInfo card={card} onAgain={onAgain} /> : null}
+      {flipped ? <CardInfo card={card} onAgain={onAgain} wrapped={wrapped} /> : null}
     </div>
   );
 }
@@ -91,9 +93,10 @@ interface HoloCardFlipProps {
   flipped: boolean;
   onFlip: () => void;
   onAgain: () => void;
+  wrapped?: boolean;
 }
 
-function HoloCardFlip({ card, flipped, onFlip, onAgain }: HoloCardFlipProps) {
+function HoloCardFlip({ card, flipped, onFlip, onAgain, wrapped = false }: HoloCardFlipProps) {
   const { creature } = card;
   const tiltRef = useSpringTilt<HTMLDivElement>();
 
@@ -130,7 +133,7 @@ function HoloCardFlip({ card, flipped, onFlip, onAgain }: HoloCardFlipProps) {
           </button>
         )}
       </div>
-      {flipped ? <CardInfo card={card} onAgain={onAgain} /> : null}
+      {flipped ? <CardInfo card={card} onAgain={onAgain} wrapped={wrapped} /> : null}
     </div>
   );
 }
@@ -211,9 +214,10 @@ function CardFront({ name, image }: CardFrontProps) {
 interface CardInfoProps {
   card: PulledCard;
   onAgain: () => void;
+  wrapped?: boolean;
 }
 
-function CardInfo({ card, onAgain }: CardInfoProps) {
+function CardInfo({ card, onAgain, wrapped = false }: CardInfoProps) {
   const [shareState, setShareState] = useState<'idle' | 'copied' | 'failed'>('idle');
   const [preparing, setPreparing] = useState(false);
   const [canShare, setCanShare] = useState(false);
@@ -337,14 +341,18 @@ function CardInfo({ card, onAgain }: CardInfoProps) {
         </p>
         <h2 className="mt-1 font-display text-3xl text-silver">{creature.name}</h2>
       </div>
-      <dl className="grid w-full grid-cols-4 gap-2 font-mono tabular-nums">
-        {statItems.map((item) => (
-          <div key={item.label} className="flex flex-col gap-1">
-            <dt className="text-[10px] uppercase tracking-wider text-mist">{item.label}</dt>
-            <dd className="text-sm text-silver">{item.value.toLocaleString('en-US')}</dd>
-          </div>
-        ))}
-      </dl>
+      {wrapped ? (
+        <WrappedStats stats={stats} rarity={rarity} />
+      ) : (
+        <dl className="grid w-full grid-cols-4 gap-2 font-mono tabular-nums">
+          {statItems.map((item) => (
+            <div key={item.label} className="flex flex-col gap-1">
+              <dt className="text-[10px] uppercase tracking-wider text-mist">{item.label}</dt>
+              <dd className="text-sm text-silver">{item.value.toLocaleString('en-US')}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
       <div className="flex w-full flex-wrap justify-center gap-3 sm:justify-center">
         <button type="button" onClick={handleShareOnX} className={BUTTON_CLASS}>
           {copy.reveal.shareOnX}
