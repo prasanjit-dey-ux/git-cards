@@ -2,6 +2,7 @@ import Image from 'next/image';
 import { copy } from '@/content/copy';
 import HandleForm from './HandleForm';
 import RarityRow from './RarityRow';
+import TopNav from './TopNav';
 
 interface HeroCenteredProps {
   busy: boolean;
@@ -12,6 +13,7 @@ interface HeroCenteredProps {
 export default function HeroCentered({ busy, error, onSubmit }: HeroCenteredProps) {
   return (
     <section className="relative isolate flex min-h-svh flex-col items-center justify-center overflow-hidden px-4 pb-48 pt-20 md:px-10 md:py-24">
+        <TopNav />
       <Image
         src="/bg/hero.webp"
         alt=""

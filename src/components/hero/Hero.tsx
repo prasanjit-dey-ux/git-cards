@@ -2,6 +2,7 @@ import Image from 'next/image';
 import { copy } from '@/content/copy';
 import HandleForm from './HandleForm';
 import RarityRow from './RarityRow';
+import TopNav from './TopNav';
 
 interface HeroProps {
   busy: boolean;
@@ -13,6 +14,7 @@ export default function Hero({ busy, error, onSubmit }: HeroProps) {
   return (
     <>
       <section className="relative isolate flex min-h-svh flex-col overflow-hidden">
+        <TopNav />
         <Image
           src="/bg/hero.webp"
           alt=""
