@@ -174,8 +174,11 @@ function CardBack({ card, flipped, onFlip, depth }: CardBackProps) {
         sizes="(min-width: 768px) 420px, 62vw"
         className="pointer-events-none object-contain"
       />
-      <div className="absolute inset-x-[12%] top-[76%] flex h-[8%] items-center justify-center bg-ink-2 px-2">
-        <span className="truncate font-display text-[5.5cqw] text-silver">@{card.login}</span>
+      {/* Handle sits straight on the art (the placeholder was painted out of card-back.png), above the divider. */}
+      <div className="absolute inset-x-[14%] top-[75.4%] flex h-[6.6%] items-center justify-center">
+        <span className="truncate bg-gradient-to-b from-white via-silver to-mist bg-clip-text font-display text-[6.2cqw] font-semibold tracking-wide text-transparent">
+          @{card.login}
+        </span>
       </div>
     </div>
   );
