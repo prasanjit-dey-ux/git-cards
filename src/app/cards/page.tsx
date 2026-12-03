@@ -11,8 +11,23 @@ export const metadata: Metadata = {
   description: 'Every creature in the 2026 Commit Creatures set, from Common to the 1/1 Creator card.',
 };
 
-// Rarest first, so the cards people chase are what they see first.
-const ORDER: Rarity[] = ['unique', 'mythic', 'legendary', 'epic', 'rare', 'common'];
+// Common first, building up to the rarest, so the page climbs like the collection does.
+const ORDER: Rarity[] = ['common', 'rare', 'epic', 'legendary', 'mythic', 'unique'];
+
+const STEPS = [
+  {
+    title: 'We read your 2026',
+    body: 'Drop your GitHub handle. We look at your public activity for the year: contributions, merged pull requests, reviews and your longest streak.',
+  },
+  {
+    title: 'Your year becomes a score',
+    body: 'Every contribution is a point. Merged pull requests and reviews are worth more, and a long streak adds a bonus on top.',
+  },
+  {
+    title: 'Score sets the rarity',
+    body: 'The higher the score, the rarer the tier. Your handle then picks one creature from that tier, so the same handle always pulls the same card.',
+  },
+];
 
 export default function AllCardsPage() {
   const total = ORDER.reduce((sum, r) => sum + creaturesByRarity(r).length, 0);
@@ -41,23 +56,6 @@ export default function AllCardsPage() {
         Every creature in the 2026 set. Your score picks the rarity; your handle picks the creature.
       </p>
 
-      <section aria-labelledby="how" className="mt-10 max-w-3xl rounded-xl border border-line bg-ink-2/70 p-5 backdrop-blur-sm md:p-6">
-        <h2 id="how" className="font-display text-xl text-silver">How rarity works</h2>
-        <p className="mt-2 text-sm leading-relaxed text-mist">
-          We read your 2026 GitHub activity and score it: every contribution counts 1 point, each merged pull request
-          3, each review 2, and your longest daily streak adds its length. The score sets your rarity tier. Within that
-          tier, your handle picks one creature, so you always pull the same card.
-        </p>
-        <ul className="mt-4 grid grid-cols-1 gap-x-6 gap-y-2 font-mono text-xs sm:grid-cols-2">
-          {ORDER.map((r) => (
-            <li key={r} className="flex items-center gap-2">
-              <span aria-hidden="true" className={`size-2 rounded-full ${RARITY_DOT[r]}`} />
-              <span className={RARITY_TEXT[r]}>{copy.rarities[r].name}</span>
-              <span className="text-mist">{copy.rarities[r].odds}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
 
       {ORDER.map((rarity) => {
         const cards = creaturesByRarity(rarity);
@@ -92,6 +90,31 @@ export default function AllCardsPage() {
           </section>
         );
       })}
+
+      <section aria-labelledby="how" className="mt-24 border-t border-line pt-12">
+        <p className="font-mono text-xs uppercase tracking-[0.2em] text-mist">How it works</p>
+        <h2 id="how" className="mt-2 font-display text-[clamp(1.5rem,3vw,2.25rem)] leading-tight text-silver">
+          Your year decides your card.
+        </h2>
+        <ol className="mt-8 grid gap-6 md:grid-cols-3">
+          {STEPS.map((step, i) => (
+            <li key={step.title} className="flex flex-col gap-2">
+              <span className="font-mono text-xs text-eye">0{i + 1}</span>
+              <h3 className="font-display text-lg text-silver">{step.title}</h3>
+              <p className="text-sm leading-relaxed text-mist">{step.body}</p>
+            </li>
+          ))}
+        </ol>
+        <ul className="mt-10 flex flex-wrap gap-x-8 gap-y-3 font-mono text-xs">
+          {ORDER.map((r) => (
+            <li key={r} className="flex items-center gap-2">
+              <span aria-hidden="true" className={`size-2 rounded-full ${RARITY_DOT[r]}`} />
+              <span className={RARITY_TEXT[r]}>{copy.rarities[r].name}</span>
+              <span className="text-mist">{copy.rarities[r].odds}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
       </div>
     </main>
   );
