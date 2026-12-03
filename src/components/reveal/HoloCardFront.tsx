@@ -1,22 +1,18 @@
 import Image from 'next/image';
-import type { Rarity } from '@/interfaces/card';
 
 interface HoloCardFrontProps {
   name: string;
   image: string;
-  rarity: Rarity;
 }
 
 /**
  * Card front for the holo variant. Same art sleeve and backface handling as
- * CardFront, plus two pure-CSS overlay layers (foil, glare) driven by
- * the --px/--py/--hyp variables written by useSpringTilt. Rarity picks the
- * foil intensity ladder via the holo-${rarity} class.
+ * CardFront, plus one looping diagonal shine layer (.holo-shine).
  */
-export default function HoloCardFront({ name, image, rarity }: HoloCardFrontProps) {
+export default function HoloCardFront({ name, image }: HoloCardFrontProps) {
   return (
     <div
-      className={`holo-card holo-${rarity} absolute inset-0 [backface-visibility:hidden] [transform:rotateY(180deg)_translateZ(3px)]`}
+      className={`absolute inset-0 [backface-visibility:hidden] [transform:rotateY(180deg)_translateZ(3px)]`}
     >
       <div className="absolute inset-[7.1%_8.7%_8.8%_8.7%]">
         <Image src={image} alt={name} fill sizes="(min-width: 768px) 360px, 50vw" className="object-cover" />
@@ -28,9 +24,7 @@ export default function HoloCardFront({ name, image, rarity }: HoloCardFrontProp
         sizes="(min-width: 768px) 420px, 62vw"
         className="pointer-events-none object-contain"
       />
-      <i aria-hidden className="holo-foil" />
-      <i aria-hidden className="holo-glare" />
-      <i aria-hidden className="holo-sweep" />
+      <i aria-hidden className="holo-shine" />
     </div>
   );
 }

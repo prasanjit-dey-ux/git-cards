@@ -117,7 +117,7 @@ function HoloCardFlip({ card, flipped, onFlip, wrapped = false }: HoloCardFlipPr
               ))}
               {/* Faces sit outside the slab stack (±3px) so neither side is covered after the flip. */}
               <CardBack card={card} flipped={flipped} onFlip={onFlip} depth={3} />
-              <HoloCardFront name={creature.name} image={creature.image} rarity={card.rarity} />
+              <HoloCardFront name={creature.name} image={creature.image} />
             </div>
           </div>
         </div>
