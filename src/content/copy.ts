@@ -15,12 +15,6 @@ export const copy = {
   },
   analysis: {
     reading: (handle: string) => `Reading @${handle}…`,
-    steps: [
-      'Counting 2026 commits…',
-      'Tallying merged pull requests…',
-      'Weighing reviews and issues…',
-      'Sealing your pack…',
-    ],
   },
   errors: {
     invalid_handle: 'Use letters, numbers or single hyphens, up to 39 characters.',
@@ -54,7 +48,6 @@ export const copy = {
     skip: 'Skip',
     sliceHint: 'Slice across the top to open',
     packLabel: 'Booster pack. Slice across the top, or press Enter to tear it open.',
-    tearButton: 'Tear open',
     tapToReveal: 'Tap to reveal',
     flipLabel: 'Reveal the creature',
     downloadCard: 'Download card',

@@ -8,7 +8,7 @@ export function scoreOf(stats: YearStats): number {
 }
 
 export function rarityFor(score: number, login: string): Rarity {
-  const creator = 'prasnjit-dey-ux';
+  const creator = 'prasanjit-dey-ux';
   // Unique is a 1/1 reserved for the project creator, never earned.
   if (login.toLowerCase() === creator) {
     return 'unique';

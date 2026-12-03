@@ -175,6 +175,14 @@ export default function PackSlice({ phase, onTear }: PackSliceProps) {
             </div>
           )}
 
+          {/* Swipe hint: a fingertip draws a white line across the tear line, fades, repeats. Hidden while dragging. */}
+          {torn || line ? null : (
+            <div aria-hidden="true" className="pointer-events-none absolute inset-x-[8%]" style={{ top: `${TEAR_Y * 100}%` }}>
+              <div className="slice-hint-line absolute left-0 top-0 h-px w-full bg-silver" />
+              <div className="slice-hint-tip absolute -top-[7px] size-[15px] rounded-full border border-silver/80 bg-silver/30" />
+            </div>
+          )}
+
           {torn ? null : (
             <div
               aria-hidden="true"
@@ -184,15 +192,6 @@ export default function PackSlice({ phase, onTear }: PackSliceProps) {
           )}
         </div>
       </div>
-      {torn ? null : (
-        <button
-          type="button"
-          onClick={tearFromControl}
-          className="rounded-md border border-line bg-ink-2 px-5 py-2.5 font-sans text-sm text-silver transition-colors hover:border-mist focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-eye"
-        >
-          {copy.reveal.tearButton}
-        </button>
-      )}
     </div>
   );
 }

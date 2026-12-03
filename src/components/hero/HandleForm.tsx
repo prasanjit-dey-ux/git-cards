@@ -1,11 +1,10 @@
 'use client';
 
-import { useEffect, useId, useState, type FormEvent } from 'react';
+import { useId, useState, type FormEvent } from 'react';
 import { copy } from '@/content/copy';
 
 // Same rule as the API: GitHub login, 1 to 39 chars, single hyphens only, no edge hyphens.
 const HANDLE_PATTERN = /^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i;
-const LOG_STEP_MS = 600;
 
 export function normalizeHandle(raw: string): string {
   return raw.trim().replace(/^@/, '');
@@ -71,9 +70,12 @@ export default function HandleForm({ busy, error, onSubmit, align = 'start' }: H
           <button
             type="submit"
             disabled={busy}
-            className="rounded-md bg-eye px-6 py-3 font-sans text-sm font-semibold text-ink transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-eye disabled:cursor-not-allowed disabled:opacity-50"
+            className="group inline-flex items-center justify-center gap-2 rounded-md border border-eye/60 bg-eye/10 px-6 py-3 font-mono text-xs font-medium uppercase tracking-[0.2em] text-eye transition-colors hover:bg-eye hover:text-ink active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-eye disabled:cursor-not-allowed disabled:opacity-50"
           >
             {copy.form.submit}
+            <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">
+              →
+            </span>
           </button>
         </div>
         {shownError ? (
@@ -87,30 +89,16 @@ export default function HandleForm({ busy, error, onSubmit, align = 'start' }: H
   );
 }
 
-function AnalysisLog({ handle, align }: { handle: string; align: 'start' | 'center' }) {
-  const lines = [copy.analysis.reading(handle), ...copy.analysis.steps];
-  const [shown, setShown] = useState(1);
-  const total = lines.length;
-
-  useEffect(() => {
-    if (shown >= total) return;
-    const timer = window.setTimeout(() => setShown((n) => n + 1), LOG_STEP_MS);
-    return () => window.clearTimeout(timer);
-  }, [shown, total]);
-
+// A thin bar that eases toward 90% while GitHub is read; the page moves on when data arrives.
+function AnalysisLog({ handle }: { handle: string; align: 'start' | 'center' }) {
   return (
-    <ol aria-live="polite" className="mt-5 font-mono text-sm text-mist">
-      {/* Only the current step: earlier steps disappear instead of stacking up. */}
-      {lines.slice(shown - 1, shown).map((line) => {
-        const rowClass =
-          align === 'center' ? 'flex items-center justify-center gap-2' : 'flex items-center gap-2';
-        return (
-          <li key={line} className={rowClass}>
-            <span aria-hidden="true" className="size-1.5 shrink-0 animate-pulse rounded-full bg-eye" />
-            <span>{line}</span>
-          </li>
-        );
-      })}
-    </ol>
+    <div className="mt-5 w-full">
+      <p role="status" className="sr-only">
+        {copy.analysis.reading(handle)}
+      </p>
+      <div aria-hidden="true" className="h-0.5 w-full overflow-hidden rounded-full bg-line">
+        <div className="analysis-bar h-full rounded-full bg-eye" />
+      </div>
+    </div>
   );
 }

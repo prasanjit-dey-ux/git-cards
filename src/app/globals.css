@@ -179,3 +179,14 @@ body {
 .holo-edge{position:absolute;inset:0;border-radius:4%;background:#1a2233;pointer-events:none}
 @media (pointer:coarse){.holo-edge:nth-of-type(n+2){display:none}}
 @media (prefers-reduced-motion: reduce){.holo-foil,.holo-glare{opacity:.2}.holo-card:hover .holo-sweep{animation:none}}
+
+/* pack swipe hint: line draws left to right behind a fingertip, then fades; loops */
+.slice-hint-line{transform-origin:left;animation:slice-line 1.8s cubic-bezier(.5,0,.3,1) infinite}
+.slice-hint-tip{animation:slice-tip 1.8s cubic-bezier(.5,0,.3,1) infinite}
+@keyframes slice-line{0%{transform:scaleX(0);opacity:1}55%{transform:scaleX(1);opacity:1}80%,100%{transform:scaleX(1);opacity:0}}
+@keyframes slice-tip{0%{left:0;opacity:0;transform:translateX(-50%) scale(.8)}10%{opacity:1;transform:translateX(-50%) scale(1)}55%{left:100%;opacity:1;transform:translateX(-50%) scale(1)}70%,100%{left:100%;opacity:0;transform:translateX(-50%) scale(.8)}}
+@media (prefers-reduced-motion: reduce){.slice-hint-line{animation:none;opacity:.6}.slice-hint-tip{display:none}}
+
+/* loading bar: fast start, slows toward 90% */
+.analysis-bar{width:90%;transform-origin:left;animation:analysis-fill 4s cubic-bezier(.1,.7,.2,1) both}
+@keyframes analysis-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
