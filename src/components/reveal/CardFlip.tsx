@@ -3,13 +3,15 @@
 import Image from 'next/image';
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { copy } from '@/content/copy';
-import { BUTTON_OUTLINE } from '@/lib/ui';
 import { composeCard } from '@/lib/compose-card';
 import type { PulledCard, Rarity } from '@/interfaces/card';
 import { useTilt } from '@/components/reveal/useTilt';
 import { useSpringTilt } from '@/components/reveal/useSpringTilt';
 import HoloCardFront from '@/components/reveal/HoloCardFront';
 import WrappedStats from '@/components/reveal/WrappedStats';
+
+const BUTTON_CLASS =
+  'rounded-md border border-line bg-ink-2 px-4 py-2.5 font-sans text-sm text-silver transition-colors hover:border-mist focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-eye';
 
 // A light, not a token colour: the white sheen that follows the pointer on the card front.
 const SHEEN_BACKGROUND =
@@ -174,8 +176,8 @@ function CardBack({ card, flipped, onFlip, depth }: CardBackProps) {
         sizes="(min-width: 768px) 420px, 62vw"
         className="pointer-events-none object-contain"
       />
-      {/* Handle sits straight on the art (the placeholder was painted out of card-back.png), above the divider. */}
-      <div className="absolute inset-x-[14%] top-[75.4%] flex h-[6.6%] items-center justify-center">
+      {/* card-back.png has no handle baked in; the handle is drawn here, between the avatar ring and the divider. */}
+      <div className="absolute inset-x-[14%] top-[74.5%] flex h-[7%] items-center justify-center">
         <span className="truncate bg-gradient-to-b from-white via-silver to-mist bg-clip-text font-display text-[6.2cqw] font-semibold tracking-wide text-transparent">
           @{card.login}
         </span>
@@ -353,18 +355,18 @@ function CardInfo({ card, wrapped = false }: CardInfoProps) {
         </dl>
       )}
       <div className="flex w-full flex-wrap justify-center gap-3 sm:justify-center">
-        <button type="button" onClick={handleShareOnX} className={BUTTON_OUTLINE}>
+        <button type="button" onClick={handleShareOnX} className={BUTTON_CLASS}>
           {copy.reveal.shareOnX}
         </button>
-        <button type="button" onClick={handleCopyLink} className={BUTTON_OUTLINE}>
+        <button type="button" onClick={handleCopyLink} className={BUTTON_CLASS}>
           {copy.reveal.copyLink}
         </button>
         {canShare ? (
-          <button type="button" onClick={handleShare} disabled={preparing} className={BUTTON_OUTLINE}>
+          <button type="button" onClick={handleShare} disabled={preparing} className={BUTTON_CLASS}>
             {copy.reveal.share}
           </button>
         ) : null}
-        <button type="button" onClick={downloadCard} disabled={preparing} className={BUTTON_OUTLINE}>
+        <button type="button" onClick={downloadCard} disabled={preparing} className={BUTTON_CLASS}>
           {preparing ? copy.reveal.preparingCard : copy.reveal.downloadCard}
         </button>
       </div>

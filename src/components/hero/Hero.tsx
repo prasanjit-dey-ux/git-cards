@@ -53,8 +53,8 @@ export default function Hero({ busy, error, onSubmit }: HeroProps) {
             </div>
           </div>
         </div>
+        <RarityRow />
       </section>
-      <RarityRow />
     </>
   );
 }

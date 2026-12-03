@@ -2,7 +2,6 @@
 
 import { useId, useState, type FormEvent } from 'react';
 import { copy } from '@/content/copy';
-import { BUTTON_PRIMARY } from '@/lib/ui';
 
 // Same rule as the API: GitHub login, 1 to 39 chars, single hyphens only, no edge hyphens.
 const HANDLE_PATTERN = /^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i;
@@ -45,7 +44,7 @@ export default function HandleForm({ busy, error, onSubmit, align = 'start' }: H
           {copy.form.label}
         </label>
         <div className="flex flex-col gap-3 sm:flex-row">
-          <div className="flex h-14 min-w-0 flex-1 items-center rounded-xl border border-line bg-ink-2 px-4 focus-within:border-mist has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-eye">
+          <div className="flex min-w-0 flex-1 items-center rounded-md border border-line bg-ink-2 px-3 focus-within:border-mist has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-eye">
             <span aria-hidden="true" className="font-mono text-mist">
               {copy.form.prefix}
             </span>
@@ -71,12 +70,9 @@ export default function HandleForm({ busy, error, onSubmit, align = 'start' }: H
           <button
             type="submit"
             disabled={busy}
-            className={BUTTON_PRIMARY}
+            className="rounded-md bg-eye px-6 py-3 font-sans text-sm font-semibold text-ink transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-eye disabled:cursor-not-allowed disabled:opacity-50"
           >
             {copy.form.submit}
-            <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">
-              →
-            </span>
           </button>
         </div>
         {shownError ? (
