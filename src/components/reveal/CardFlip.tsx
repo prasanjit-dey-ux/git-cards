@@ -170,13 +170,13 @@ function CardBack({ card, flipped, onFlip, depth }: CardBackProps) {
         <img src={card.avatarUrl} alt="" className="size-full object-cover" />
       </div>
       <Image
-        src="/packaging/card-back.png"
+        src="/packaging/card-back-v2.png"
         alt=""
         fill
         sizes="(min-width: 768px) 420px, 62vw"
         className="pointer-events-none object-contain"
       />
-      {/* card-back.png has no handle baked in; the handle is drawn here, between the avatar ring and the divider. */}
+      {/* card-back-v2.png has no handle baked in; the handle is drawn here, between the avatar ring and the divider. */}
       <div className="absolute inset-x-[14%] top-[74.5%] flex h-[7%] items-center justify-center">
         <span className="truncate bg-gradient-to-b from-white via-silver to-mist bg-clip-text font-display text-[6.2cqw] font-semibold tracking-wide text-transparent">
           @{card.login}
