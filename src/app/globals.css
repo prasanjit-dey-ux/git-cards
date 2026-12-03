@@ -184,6 +184,4 @@ body {
 @keyframes slice-tip{0%{left:0;opacity:0;transform:translateX(-50%) scale(.8)}10%{opacity:1;transform:translateX(-50%) scale(1)}55%{left:100%;opacity:1;transform:translateX(-50%) scale(1)}70%,100%{left:100%;opacity:0;transform:translateX(-50%) scale(.8)}}
 @media (prefers-reduced-motion: reduce){.slice-hint-line{animation:none;opacity:.6}.slice-hint-tip{display:none}}
 
-/* loading bar: fast start, slows toward 90% */
-.analysis-bar{width:90%;transform-origin:left;animation:analysis-fill 4s cubic-bezier(.1,.7,.2,1) both}
-@keyframes analysis-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes fade-in{from{opacity:0;transform:translateY(2px)}to{opacity:1;transform:none}}

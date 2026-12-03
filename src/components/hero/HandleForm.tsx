@@ -1,7 +1,9 @@
 'use client';
 
-import { useId, useState, type FormEvent } from 'react';
+import { useEffect, useId, useState, type FormEvent } from 'react';
 import { copy } from '@/content/copy';
+
+const LOG_STEP_MS = 900;
 
 // Same rule as the API: GitHub login, 1 to 39 chars, single hyphens only, no edge hyphens.
 const HANDLE_PATTERN = /^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i;
@@ -38,7 +40,7 @@ export default function HandleForm({ busy, error, onSubmit, align = 'start' }: H
   }
 
   return (
-    <div className="w-full max-w-md">
+    <div className="relative w-full max-w-md">
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3">
         <label htmlFor={inputId} className="sr-only">
           {copy.form.label}
@@ -86,16 +88,33 @@ export default function HandleForm({ busy, error, onSubmit, align = 'start' }: H
   );
 }
 
-// A thin bar that eases toward 90% while GitHub is read; the page moves on when data arrives.
-function AnalysisLog({ handle }: { handle: string; align: 'start' | 'center' }) {
+// Spinner plus one status line that changes every LOG_STEP_MS. Positioned absolutely under the form,
+// so showing it never pushes the headline or the input around.
+function AnalysisLog({ handle, align }: { handle: string; align: 'start' | 'center' }) {
+  const lines = [copy.analysis.reading(handle), ...copy.analysis.steps];
+  const [step, setStep] = useState(0);
+
+  useEffect(() => {
+    if (step >= lines.length - 1) return;
+    const timer = window.setTimeout(() => setStep((n) => n + 1), LOG_STEP_MS);
+    return () => window.clearTimeout(timer);
+  }, [step, lines.length]);
+
   return (
-    <div className="mt-5 w-full">
-      <p role="status" className="sr-only">
-        {copy.analysis.reading(handle)}
-      </p>
-      <div aria-hidden="true" className="h-0.5 w-full overflow-hidden rounded-full bg-line">
-        <div className="analysis-bar h-full rounded-full bg-eye" />
-      </div>
+    <div
+      role="status"
+      aria-live="polite"
+      className={`absolute inset-x-0 top-full mt-5 flex items-center gap-3 font-mono text-sm text-mist ${
+        align === 'center' ? 'justify-center' : ''
+      }`}
+    >
+      <span
+        aria-hidden="true"
+        className="size-4 shrink-0 animate-spin rounded-full border-2 border-line border-t-eye motion-reduce:animate-none"
+      />
+      <span key={step} className="animate-[fade-in_300ms_ease-out]">
+        {lines[step]}
+      </span>
     </div>
   );
 }

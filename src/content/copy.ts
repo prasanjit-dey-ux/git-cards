@@ -15,6 +15,7 @@ export const copy = {
   },
   analysis: {
     reading: (handle: string) => `Reading @${handle}…`,
+    steps: ['Counting 2026 commits…', 'Tallying merged pull requests…', 'Weighing reviews and streaks…', 'Sealing your pack…'],
   },
   errors: {
     invalid_handle: 'Use letters, numbers or single hyphens, up to 39 characters.',
