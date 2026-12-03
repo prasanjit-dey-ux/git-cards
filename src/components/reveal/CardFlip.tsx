@@ -45,18 +45,17 @@ interface CardFlipProps {
   card: PulledCard;
   flipped: boolean;
   onFlip: () => void;
-  onAgain: () => void;
   holo?: boolean;
   wrapped?: boolean;
 }
 
-export default function CardFlip({ card, flipped, onFlip, onAgain, holo = false, wrapped = false }: CardFlipProps) {
+export default function CardFlip({ card, flipped, onFlip, holo = false, wrapped = false }: CardFlipProps) {
   const { creature } = card;
   const tiltRef = useTilt<HTMLDivElement>();
 
   // Holo is a fully separate code path: spring tilt, foil front, edge layers.
   if (holo) {
-    return <HoloCardFlip card={card} flipped={flipped} onFlip={onFlip} onAgain={onAgain} wrapped={wrapped} />;
+    return <HoloCardFlip card={card} flipped={flipped} onFlip={onFlip} wrapped={wrapped} />;
   }
 
   return (
@@ -83,7 +82,7 @@ export default function CardFlip({ card, flipped, onFlip, onAgain, holo = false,
           </button>
         )}
       </div>
-      {flipped ? <CardInfo card={card} onAgain={onAgain} wrapped={wrapped} /> : null}
+      {flipped ? <CardInfo card={card} wrapped={wrapped} /> : null}
     </div>
   );
 }
@@ -92,11 +91,10 @@ interface HoloCardFlipProps {
   card: PulledCard;
   flipped: boolean;
   onFlip: () => void;
-  onAgain: () => void;
   wrapped?: boolean;
 }
 
-function HoloCardFlip({ card, flipped, onFlip, onAgain, wrapped = false }: HoloCardFlipProps) {
+function HoloCardFlip({ card, flipped, onFlip, wrapped = false }: HoloCardFlipProps) {
   const { creature } = card;
   const tiltRef = useSpringTilt<HTMLDivElement>();
 
@@ -133,7 +131,7 @@ function HoloCardFlip({ card, flipped, onFlip, onAgain, wrapped = false }: HoloC
           </button>
         )}
       </div>
-      {flipped ? <CardInfo card={card} onAgain={onAgain} wrapped={wrapped} /> : null}
+      {flipped ? <CardInfo card={card} wrapped={wrapped} /> : null}
     </div>
   );
 }
@@ -213,11 +211,10 @@ function CardFront({ name, image }: CardFrontProps) {
 
 interface CardInfoProps {
   card: PulledCard;
-  onAgain: () => void;
   wrapped?: boolean;
 }
 
-function CardInfo({ card, onAgain, wrapped = false }: CardInfoProps) {
+function CardInfo({ card, wrapped = false }: CardInfoProps) {
   const [shareState, setShareState] = useState<'idle' | 'copied' | 'failed'>('idle');
   const [preparing, setPreparing] = useState(false);
   const [canShare, setCanShare] = useState(false);
@@ -367,9 +364,6 @@ function CardInfo({ card, onAgain, wrapped = false }: CardInfoProps) {
         ) : null}
         <button type="button" onClick={downloadCard} disabled={preparing} className={BUTTON_CLASS}>
           {preparing ? copy.reveal.preparingCard : copy.reveal.downloadCard}
-        </button>
-        <button type="button" onClick={onAgain} className={BUTTON_CLASS}>
-          {copy.reveal.openAnother}
         </button>
       </div>
       <p role="status" className="min-h-5 font-mono text-xs text-mist">

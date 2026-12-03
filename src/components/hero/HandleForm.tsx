@@ -99,18 +99,14 @@ function AnalysisLog({ handle, align }: { handle: string; align: 'start' | 'cent
   }, [shown, total]);
 
   return (
-    <ol aria-live="polite" className="mt-5 space-y-1.5 font-mono text-sm text-mist">
-      {lines.slice(0, shown).map((line, index) => {
-        const current = index === shown - 1;
+    <ol aria-live="polite" className="mt-5 font-mono text-sm text-mist">
+      {/* Only the current step: earlier steps disappear instead of stacking up. */}
+      {lines.slice(shown - 1, shown).map((line) => {
         const rowClass =
           align === 'center' ? 'flex items-center justify-center gap-2' : 'flex items-center gap-2';
         return (
           <li key={line} className={rowClass}>
-            {current ? (
-              <span aria-hidden="true" className="size-1.5 shrink-0 animate-pulse rounded-full bg-eye" />
-            ) : (
-              <span aria-hidden="true" className="size-1.5 shrink-0" />
-            )}
+            <span aria-hidden="true" className="size-1.5 shrink-0 animate-pulse rounded-full bg-eye" />
             <span>{line}</span>
           </li>
         );

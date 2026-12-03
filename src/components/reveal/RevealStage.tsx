@@ -154,7 +154,7 @@ export default function RevealStage({ card, onClose, holo = false, wrapped = fal
         <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col items-center justify-center px-4 pb-24 pt-20 lg:max-w-5xl">
           {showCard ? null : <PackSlice phase={packPhase} onTear={handleTear} />}
           {showCard ? (
-            <CardFlip card={card} flipped={stage === 'flipped'} onFlip={handleFlip} onAgain={onClose} holo={holo} wrapped={wrapped} />
+            <CardFlip card={card} flipped={stage === 'flipped'} onFlip={handleFlip} holo={holo} wrapped={wrapped} />
           ) : null}
         </div>
       </div>

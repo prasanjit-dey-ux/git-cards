@@ -64,7 +64,6 @@ export const copy = {
     share: 'Share',
     copied: 'Link copied.',
     copyFailed: 'Copy failed. Try again.',
-    openAnother: 'Open another',
     shareText: (name: string, rarity: string) =>
       `I pulled ${name} (${rarity}) from my 2026 commits. Open yours 👇`,
   },
