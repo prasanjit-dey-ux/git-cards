@@ -1,4 +1,4 @@
-// Button styles from AppShot / Orion buttons (hairline border, press nudge),, mapped onto this site's tokens. No shadows or glow.
+// Button styles after AppShot and Orion (hairline border, press nudge), mapped onto this site's tokens. No shadows or glow.
 const BUTTON_BASE =
   'group inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap border transition-all select-none outline-none active:translate-y-px focus-visible:ring-1 focus-visible:ring-eye/50 disabled:pointer-events-none disabled:opacity-50';
 
