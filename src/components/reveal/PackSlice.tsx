@@ -192,6 +192,15 @@ export default function PackSlice({ phase, onTear }: PackSliceProps) {
           )}
         </div>
       </div>
+      {torn ? null : (
+        <button
+          type="button"
+          onClick={tearFromControl}
+          className="rounded-md border border-line bg-ink-2 px-5 py-2.5 font-sans text-sm text-silver transition-colors hover:border-mist focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-eye"
+        >
+          {copy.reveal.tearButton}
+        </button>
+      )}
     </div>
   );
 }

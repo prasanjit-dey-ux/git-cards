@@ -48,6 +48,7 @@ export const copy = {
     close: 'Back',
     skip: 'Skip',
     sliceHint: 'Slice across the top to open',
+    tearButton: 'Tear open',
     packLabel: 'Booster pack. Slice across the top, or press Enter to tear it open.',
     tapToReveal: 'Tap to reveal',
     flipLabel: 'Reveal the creature',
