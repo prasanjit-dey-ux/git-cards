@@ -27,6 +27,7 @@ export default function HoloCardFront({ name, image, rarity }: HoloCardFrontProp
         className="pointer-events-none object-contain"
       />
       <i aria-hidden className="holo-foil" />
+      <i aria-hidden className="holo-glare" />
     </div>
   );
 }

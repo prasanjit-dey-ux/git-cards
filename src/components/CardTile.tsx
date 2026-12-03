@@ -75,6 +75,7 @@ function CardLightbox({ creature, onClose }: { creature: Creature; onClose: () =
         <div ref={tiltRef} className={`holo-card holo-${creature.rarity} relative size-full overflow-hidden rounded-[4%]`} style={TILT_STYLE}>
           <Image src={creature.image} alt={creature.name} fill priority sizes="480px" className="object-cover" />
           <i aria-hidden className="holo-foil" />
+          <i aria-hidden className="holo-glare" />
         </div>
       </div>
       <p className="font-display text-2xl text-silver">{creature.name}</p>
