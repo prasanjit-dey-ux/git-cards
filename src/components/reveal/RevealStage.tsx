@@ -13,6 +13,8 @@ const TEAR_MS = 700;
 // Card lands while the torn pack is still fading (residue 1.4s), so the screen is never empty.
 const CARD_AT_S = 1.2;
 const VIDEO_TIMEOUT_MS = 3000;
+// While the card back waits for a tap, the nebula keeps moving by looping the video's last stretch.
+const IDLE_LOOP_S = 2.5;
 const FOCUSABLE_SELECTOR =
   'a[href],button:not([disabled]),[tabindex]:not([tabindex="-1"]),input';
 
@@ -119,6 +121,30 @@ export default function RevealStage({ card, onClose, holo = false, wrapped = fal
       window.clearTimeout(timeout);
       video?.removeEventListener('ended', onEnded);
       video?.removeEventListener('error', onError);
+    };
+  }, [stage]);
+
+  // Card back on screen: keep the background alive until the flip by looping the tail of the video.
+  // After the flip the video plays out and rests on its last frame.
+  useEffect(() => {
+    if (stage !== 'back') return;
+    const video = videoRef.current;
+    if (!video || prefersReducedMotion()) return;
+
+    const loopStart = () => Math.max(0, (video.duration || 0) - IDLE_LOOP_S);
+    const restart = () => {
+      video.currentTime = loopStart();
+      video.play().catch(() => {});
+    };
+    const onTime = () => {
+      if (Number.isFinite(video.duration) && video.currentTime >= video.duration - 0.08) restart();
+    };
+    video.addEventListener('ended', restart);
+    video.addEventListener('timeupdate', onTime);
+    if (video.ended) restart();
+    return () => {
+      video.removeEventListener('ended', restart);
+      video.removeEventListener('timeupdate', onTime);
     };
   }, [stage]);
 

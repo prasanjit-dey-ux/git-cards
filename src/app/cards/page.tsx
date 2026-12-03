@@ -5,6 +5,7 @@ import type { Rarity } from '@/interfaces/card';
 import { copy } from '@/content/copy';
 import { creaturesByRarity } from '@/lib/catalog';
 import { RARITY_DOT, RARITY_TEXT } from '@/components/reveal/CardFlip';
+import CardTile from '@/components/CardTile';
 
 export const metadata: Metadata = {
   title: 'All cards · Commit Creatures',
@@ -73,18 +74,7 @@ export default function AllCardsPage() {
             </div>
             <ul className="mt-5 grid grid-cols-1 gap-6 min-[420px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
               {cards.map((c) => (
-                <li key={c.id} className="flex flex-col gap-2">
-                  <div className="relative aspect-[2/3] overflow-hidden rounded-lg">
-                    <Image
-                      src={c.image}
-                      alt={c.name}
-                      fill
-                      sizes="(min-width: 1024px) 300px, (min-width: 768px) 33vw, (min-width: 420px) 50vw, 100vw"
-                      className="object-cover transition-transform duration-300 hover:scale-[1.03]"
-                    />
-                  </div>
-                  <p className="truncate font-mono text-sm text-silver">{c.name}</p>
-                </li>
+                <CardTile key={c.id} creature={c} />
               ))}
             </ul>
           </section>
