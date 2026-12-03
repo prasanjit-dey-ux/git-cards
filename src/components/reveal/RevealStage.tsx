@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { copy } from '@/content/copy';
+import { BUTTON_OUTLINE } from '@/lib/ui';
 import type { PulledCard } from '@/interfaces/card';
 import CardFlip from './CardFlip';
 import PackSlice from './PackSlice';
@@ -170,7 +171,7 @@ export default function RevealStage({ card, onClose, holo = false, wrapped = fal
       <button
         type="button"
         onClick={onClose}
-        className="group absolute left-4 top-4 z-20 inline-flex items-center gap-2 rounded-md border border-line bg-ink/70 px-4 py-2.5 font-mono text-sm uppercase tracking-[0.15em] text-silver backdrop-blur-sm transition-colors hover:border-mist hover:bg-ink-2 focus-visible:outline-2 focus-visible:outline-eye sm:left-6 sm:top-6"
+        className={`${BUTTON_OUTLINE} absolute left-4 top-4 z-20 sm:left-6 sm:top-6`}
       >
         <span aria-hidden="true" className="transition-transform group-hover:-translate-x-0.5">
           ←

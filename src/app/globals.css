@@ -175,6 +175,8 @@ body {
 @media (pointer:coarse){.holo-edge:nth-of-type(n+2){display:none}}
 @media (prefers-reduced-motion: reduce){.holo-foil{opacity:.15}}
 
+/* tear line drawn like a brush stroke: thick in the middle, tapering to a point at both ends */
+.brush-stroke{top:-3px;height:6px;border-radius:50%;background:linear-gradient(90deg,#fff0,#d9e2ee 18%,#fff 50%,#d9e2ee 82%,#fff0)}
 /* pack swipe hint: line draws left to right behind a fingertip, then fades; loops */
 .slice-hint-line{transform-origin:left;animation:slice-line 1.8s cubic-bezier(.5,0,.3,1) infinite}
 .slice-hint-tip{animation:slice-tip 1.8s cubic-bezier(.5,0,.3,1) infinite}

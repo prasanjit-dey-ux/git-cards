@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { copy } from '@/content/copy';
+import { BUTTON_OUTLINE } from '@/lib/ui';
 import { composeCard } from '@/lib/compose-card';
 import type { PulledCard, Rarity } from '@/interfaces/card';
 import { useTilt } from '@/components/reveal/useTilt';
@@ -38,8 +39,6 @@ export const RARITY_DOT: Record<Rarity, string> = {
   unique: 'bg-unique',
 };
 
-const BUTTON_CLASS =
-  'rounded-md border border-line bg-ink-2 px-4 py-2.5 font-sans text-sm text-silver transition-colors hover:border-mist focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-eye';
 
 interface CardFlipProps {
   card: PulledCard;
@@ -351,18 +350,18 @@ function CardInfo({ card, wrapped = false }: CardInfoProps) {
         </dl>
       )}
       <div className="flex w-full flex-wrap justify-center gap-3 sm:justify-center">
-        <button type="button" onClick={handleShareOnX} className={BUTTON_CLASS}>
+        <button type="button" onClick={handleShareOnX} className={BUTTON_OUTLINE}>
           {copy.reveal.shareOnX}
         </button>
-        <button type="button" onClick={handleCopyLink} className={BUTTON_CLASS}>
+        <button type="button" onClick={handleCopyLink} className={BUTTON_OUTLINE}>
           {copy.reveal.copyLink}
         </button>
         {canShare ? (
-          <button type="button" onClick={handleShare} disabled={preparing} className={BUTTON_CLASS}>
+          <button type="button" onClick={handleShare} disabled={preparing} className={BUTTON_OUTLINE}>
             {copy.reveal.share}
           </button>
         ) : null}
-        <button type="button" onClick={downloadCard} disabled={preparing} className={BUTTON_CLASS}>
+        <button type="button" onClick={downloadCard} disabled={preparing} className={BUTTON_OUTLINE}>
           {preparing ? copy.reveal.preparingCard : copy.reveal.downloadCard}
         </button>
       </div>

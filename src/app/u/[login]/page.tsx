@@ -3,14 +3,13 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import { copy } from '@/content/copy';
+import { BUTTON_OUTLINE } from '@/lib/ui';
 import { getCard, HANDLE_REGEX } from '@/lib/card';
 import { GithubError } from '@/lib/github';
 import type { PulledCard } from '@/interfaces/card';
 
 // Copied from src/components/reveal/CardFlip.tsx to keep the visuals identical
 // without dragging client code into this server component.
-const BUTTON_CLASS =
-  'rounded-md border border-line bg-ink-2 px-4 py-2.5 font-sans text-sm text-silver transition-colors hover:border-mist focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-eye';
 const RARITY_TEXT: Record<PulledCard['rarity'], string> = {
   common: 'text-common',
   rare: 'text-rare',
@@ -96,7 +95,7 @@ export default async function Page({ params }: PageProps) {
       <main className="flex w-full flex-1 flex-col items-center justify-center gap-6 px-4 py-16 text-center">
         <h1 className="font-display text-3xl text-silver">Card refused to seal</h1>
         <p className="max-w-md text-sm text-mist">{copy.errors[result.error.code]}</p>
-        <Link href="/" className={BUTTON_CLASS}>
+        <Link href="/" className={BUTTON_OUTLINE}>
           Pull your own card
         </Link>
       </main>
@@ -134,7 +133,7 @@ export default async function Page({ params }: PageProps) {
           </div>
         ))}
       </dl>
-      <Link href="/" className={BUTTON_CLASS}>
+      <Link href="/" className={BUTTON_OUTLINE}>
         Pull your own card
       </Link>
     </main>

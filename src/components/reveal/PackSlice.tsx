@@ -169,7 +169,7 @@ export default function PackSlice({ phase, onTear }: PackSliceProps) {
               style={{ top: `${TEAR_Y * 100}%` }}
             >
               <div
-                className={`absolute top-0 h-px bg-silver ${dragging ? '' : 'transition-[width,left] duration-200'}`}
+                className={`brush-stroke absolute ${dragging ? '' : 'transition-[width,left] duration-200'}`}
                 style={{ left: `${lo * 100}%`, width: `${width * 100}%` }}
               />
             </div>
@@ -177,9 +177,9 @@ export default function PackSlice({ phase, onTear }: PackSliceProps) {
 
           {/* Swipe hint: a fingertip draws a white line across the tear line, fades, repeats. Hidden while dragging. */}
           {torn || line ? null : (
-            <div aria-hidden="true" className="pointer-events-none absolute inset-x-[8%]" style={{ top: `${TEAR_Y * 100}%` }}>
-              <div className="slice-hint-line absolute left-0 top-0 h-px w-full bg-silver" />
-              <div className="slice-hint-tip absolute -top-[7px] size-[15px] rounded-full border border-silver/80 bg-silver/30" />
+            <div aria-hidden="true" className="pointer-events-none absolute -inset-x-[6%]" style={{ top: `${TEAR_Y * 100}%` }}>
+              <div className="slice-hint-line brush-stroke absolute left-0 w-full" />
+              <div className="slice-hint-tip absolute -top-[9px] size-[18px] rounded-full border border-silver/80 bg-silver/30" />
             </div>
           )}
 

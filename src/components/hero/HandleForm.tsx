@@ -2,6 +2,7 @@
 
 import { useId, useState, type FormEvent } from 'react';
 import { copy } from '@/content/copy';
+import { BUTTON_PRIMARY } from '@/lib/ui';
 
 // Same rule as the API: GitHub login, 1 to 39 chars, single hyphens only, no edge hyphens.
 const HANDLE_PATTERN = /^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i;
@@ -70,7 +71,7 @@ export default function HandleForm({ busy, error, onSubmit, align = 'start' }: H
           <button
             type="submit"
             disabled={busy}
-            className="group inline-flex items-center justify-center gap-2 rounded-md border border-eye/60 bg-eye/10 px-6 py-3 font-mono text-xs font-medium uppercase tracking-[0.2em] text-eye transition-colors hover:bg-eye hover:text-ink active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-eye disabled:cursor-not-allowed disabled:opacity-50"
+            className={BUTTON_PRIMARY}
           >
             {copy.form.submit}
             <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">
