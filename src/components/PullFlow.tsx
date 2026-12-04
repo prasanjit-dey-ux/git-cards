@@ -125,7 +125,7 @@ export default function PullFlow({ variant, holo = false, wrapped = false, bg = 
       <div inert={revealOpen}>
         {variant === 'center' ? <HeroCentered {...heroProps} /> : <Hero {...heroProps} bg={bg} />}
       </div>
-      {revealOpen ? <RevealStage card={card} onClose={handleClose} holo={holo} wrapped={wrapped} /> : null}
+      {revealOpen ? <RevealStage card={card} onClose={handleClose} holo={holo} wrapped={wrapped} bg={bg} /> : null}
     </main>
   );
 }

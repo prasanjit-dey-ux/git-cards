@@ -27,9 +27,10 @@ interface RevealStageProps {
   onClose: () => void;
   holo?: boolean;
   wrapped?: boolean;
+  bg?: 'default' | 'eclipse';
 }
 
-export default function RevealStage({ card, onClose, holo = false, wrapped = false }: RevealStageProps) {
+export default function RevealStage({ card, onClose, holo = false, wrapped = false, bg = 'default' }: RevealStageProps) {
   const [stage, setStage] = useState<Stage>(() => (prefersReducedMotion() ? 'back' : 'pack'));
   const videoRef = useRef<HTMLVideoElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -175,7 +176,7 @@ export default function RevealStage({ card, onClose, holo = false, wrapped = fal
       tabIndex={-1}
       className="fixed inset-0 z-50 overflow-hidden bg-ink text-silver outline-none"
     >
-      <RevealVideo videoRef={videoRef} />
+      <RevealVideo videoRef={videoRef} bg={bg} />
       <div className="absolute inset-0 overflow-y-auto">
         <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col items-center justify-center px-4 pb-24 pt-20 lg:max-w-5xl">
           {showCard ? null : <PackSlice phase={packPhase} onTear={handleTear} />}
