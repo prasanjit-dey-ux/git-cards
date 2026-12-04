@@ -364,7 +364,8 @@ function CardInfo({ card, wrapped = false }: CardInfoProps) {
           ))}
         </dl>
       )}
-      <div className="flex w-full flex-wrap justify-center gap-3 sm:justify-center">
+      {/* Buttons share the stats grid width and split it evenly, so both blocks line up edge to edge. */}
+      <div className="flex w-full gap-2 [&>button]:flex-1 [&>button]:whitespace-nowrap [&>button]:px-2">
         <button type="button" onClick={handleShareOnX} className={BUTTON_CLASS}>
           {copy.reveal.shareOnX}
         </button>
