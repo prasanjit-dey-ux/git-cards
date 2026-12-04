@@ -25,8 +25,8 @@ const FAN = [
 
 // Home page header: logo on the left, All cards on the right, on one centre line.
 const THEMES = [
-  { id: "default", label: "Emerald", swatch: "#35e0a1" },
-  { id: "eclipse", label: "Eclipse", swatch: "#b49cff" },
+  { id: "default", label: "Emerald", gem: "/gem-emerald.png" },
+  { id: "eclipse", label: "Eclipse", gem: "/gem-eclipse.png" },
 ] as const;
 
 type ThemeId = (typeof THEMES)[number]["id"];
@@ -71,11 +71,18 @@ export default function TopNav({ logo = "/icon.png", theme = "default", onThemeC
                 aria-label={t.label}
                 title={t.label}
                 onClick={() => onThemeChange(t.id)}
-                className={`flex items-center gap-2 rounded px-2.5 py-1.5 font-sans text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-eye ${
+                className={`flex items-center gap-2 rounded px-2.5 py-1 font-sans text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-eye ${
                   theme === t.id ? "bg-line text-silver" : "text-mist hover:text-silver"
                 }`}
               >
-                <span aria-hidden="true" className="size-2.5 rounded-full" style={{ background: t.swatch }} />
+                {/* The side gem from that theme's card frame; dimmed when not picked. */}
+                <Image
+                  src={t.gem}
+                  alt=""
+                  width={14}
+                  height={28}
+                  className={`h-5 w-2.5 transition-opacity ${theme === t.id ? "opacity-100" : "opacity-45 grayscale-[60%]"}`}
+                />
                 <span className="hidden sm:inline">{t.label}</span>
               </button>
             ))}
