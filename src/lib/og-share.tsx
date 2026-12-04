@@ -71,7 +71,7 @@ function Text(props: {
 }
 
 /** Render a card on a share template as an image response (used by the og/twitter image routes). */
-export async function renderShareImage(card: PulledCard, t: ShareTemplate): Promise<ImageResponse> {
+export async function renderShareImage(card: PulledCard, t: ShareTemplate): Promise<Response> {
   const [cinzel, mono, bg, sleeved] = await Promise.all([
     fontFile('cinzel', 'cinzel-latin-400-normal.woff'),
     fontFile('ibm-plex-mono', 'ibm-plex-mono-latin-400-normal.woff'),
@@ -82,7 +82,7 @@ export async function renderShareImage(card: PulledCard, t: ShareTemplate): Prom
   // Shrink long names to fit maxWidth (Cinzel averages ~0.72em per character).
   const nameSize = Math.min(t.name.fontSize, Math.floor(t.name.maxWidth / (card.creature.name.length * 0.72)));
 
-  return new ImageResponse(
+  const img = new ImageResponse(
     (
       <div style={{ width: '100%', height: '100%', display: 'flex', position: 'relative' }}>
         <img alt="" src={dataUrl(bg, 'image/jpeg')} width={t.width} height={t.height} style={{ position: 'absolute', left: 0, top: 0 }} />
@@ -120,4 +120,14 @@ export async function renderShareImage(card: PulledCard, t: ShareTemplate): Prom
       ],
     },
   );
+
+  // Re-encode as a small JPEG and let CDNs cache it (X's previewer times out on the ~1.8 MB PNG).
+  const png = Buffer.from(await img.arrayBuffer());
+  const jpg = await sharp(png).jpeg({ quality: 82, mozjpeg: true }).toBuffer();
+  return new Response(new Uint8Array(jpg), {
+    headers: {
+      'Content-Type': 'image/jpeg',
+      'Cache-Control': 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800',
+    },
+  });
 }
