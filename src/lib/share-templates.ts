@@ -111,11 +111,11 @@ export const SHARE_COLORS = {
     unique: '#c9b8ff',
   },
 } as const;
-
+// Public URL of a card's share page for a template.
 // Public URL of a card's share page for a template; the classic one is the plain card URL.
 export function sharePath(login: string, id: TemplateId): string {
-  const base = `/u/${encodeURIComponent(login)}`;
-  return id === DEFAULT_TEMPLATE ? base : `${base}/t/${id}`;
+  // Always include the template so every share link is distinct (and never hits a stale X preview cache).
+  return `/u/${encodeURIComponent(login)}/t/${id}`;
 }
 
 export function statValues(stats: YearStats): Record<StatKey, string> {
