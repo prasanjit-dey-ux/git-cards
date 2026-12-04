@@ -60,7 +60,12 @@ export default function ShareDialog({ card, mode, onClose }: ShareDialogProps) {
   const shareUrl = () => `${window.location.origin}${sharePath(card.login, selected)}`;
 
   function postOnX() {
-    const text = copy.reveal.shareText(card.creature.name, copy.rarities[card.rarity].name);
+    const text = copy.reveal.shareText(
+      card.creature.name,
+      copy.rarities[card.rarity].name,
+      card.stats.contributions,
+      card.stats.longestStreak,
+    );
     window.open(
       'https://x.com/intent/post?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(shareUrl()),
       '_blank',

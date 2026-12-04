@@ -267,7 +267,7 @@ function CardInfo({ card, wrapped = false }: CardInfoProps) {
 
   async function handleShare() {
     const shareUrl = `${window.location.origin}/u/${encodeURIComponent(login)}`;
-    const text = copy.reveal.shareText(creature.name, rarityName);
+    const text = copy.reveal.shareText(creature.name, rarityName, stats.contributions, stats.longestStreak);
     if (preparing) return;
     setPreparing(true);
     try {

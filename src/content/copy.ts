@@ -59,8 +59,10 @@ export const copy = {
     share: 'Share',
     copied: 'Link copied.',
     copyFailed: 'Copy failed. Try again.',
-    shareText: (name: string, rarity: string) =>
-      `I pulled ${name} (${rarity}) from my 2026 commits. Open yours 👇`,
+    shareText: (name: string, rarity: string, contributions: number, streak: number) =>
+      `My 2026 on GitHub: ${contributions.toLocaleString('en-US')} contributions, ${streak}-day streak.\n\n` +
+      `It pulled me ${/^[aeiou]/i.test(rarity) ? 'an' : 'a'} ${rarity} card: ${name} 🃏\n\n` +
+      `What did your commits earn you? 👇`,
   },
   stats: {
     contributions: 'Contributions',
