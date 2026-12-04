@@ -11,6 +11,7 @@ import { useSpringTilt } from '@/components/reveal/useSpringTilt';
 import HoloCardFront from '@/components/reveal/HoloCardFront';
 import WrappedStats from '@/components/reveal/WrappedStats';
 import { CardLightbox } from '@/components/CardTile';
+import ShareDialog from '@/components/reveal/ShareDialog';
 
 const BUTTON_CLASS =
   'rounded-md border border-line bg-ink-2 px-4 py-2.5 font-sans text-sm text-silver transition-colors hover:border-mist focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-eye';
@@ -233,9 +234,10 @@ function CardInfo({ card, wrapped = false }: CardInfoProps) {
   // The composed card PNG, kicked off at mount so navigator.share can run
   // inside the user gesture before composing moves it out of the gesture.
   const composingRef = useRef<Promise<Blob> | null>(null);
+  // Share on X and Download both open the image picker.
+  const [picker, setPicker] = useState<'x' | 'download' | null>(null);
   const { creature, rarity, stats, login } = card;
   const rarityName = copy.rarities[rarity].name;
-  const slug = creature.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
   useEffect(() => {
     if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
@@ -252,16 +254,6 @@ function CardInfo({ card, wrapped = false }: CardInfoProps) {
     // text-only share; swallow them here to keep the promise unhandled-free.
     composingRef.current.catch(() => {});
   }, [card]);
-
-  function handleShareOnX() {
-    const shareUrl = `${window.location.origin}/u/${encodeURIComponent(login)}`;
-    const text = copy.reveal.shareText(creature.name, rarityName);
-    window.open(
-      'https://x.com/intent/post?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(shareUrl),
-      '_blank',
-      'noopener,noreferrer'
-    );
-  }
 
   async function handleCopyLink() {
     const shareUrl = `${window.location.origin}/u/${encodeURIComponent(login)}`;
@@ -310,31 +302,6 @@ function CardInfo({ card, wrapped = false }: CardInfoProps) {
     }
   }
 
-  function saveBlob(href: string, filename: string) {
-    const link = document.createElement('a');
-    link.href = href;
-    link.download = filename;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-  }
-
-  async function downloadCard() {
-    if (preparing) return;
-    setPreparing(true);
-    try {
-      const blob = await composeCard(card);
-      const url = URL.createObjectURL(blob);
-      saveBlob(url, `commit-creatures-${login}-${creature.id}.png`);
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    } catch {
-      // Composing failed: fall back to the raw creature image.
-      saveBlob(creature.image, `${login}-${slug}.webp`);
-    } finally {
-      setPreparing(false);
-    }
-  }
-
   const statItems = [
     { label: copy.stats.contributions, value: stats.contributions },
     { label: copy.stats.mergedPrs, value: stats.mergedPrs },
@@ -346,27 +313,27 @@ function CardInfo({ card, wrapped = false }: CardInfoProps) {
 
   return (
     <div className="flex w-full max-w-md flex-col items-center gap-5 text-center">
-      <div>
-        <p className={`font-mono text-xs uppercase tracking-[0.2em] ${RARITY_TEXT[rarity]}`}>
+      <div className="-mt-6 mb-5">
+        <p className={`font-mono text-sm uppercase tracking-[0.25em] ${RARITY_TEXT[rarity]}`}>
           {rarityName}
         </p>
-        <h2 className="mt-1 font-display text-3xl text-silver">{creature.name}</h2>
+        <h2 className="mt-2 font-display text-4xl text-silver md:text-5xl">{creature.name}</h2>
       </div>
       {wrapped ? (
         <WrappedStats stats={stats} rarity={rarity} />
       ) : (
-        <dl className="grid w-full grid-cols-3 gap-x-2 gap-y-4 font-mono tabular-nums">
+        <dl className="grid w-full grid-cols-3 gap-x-2 gap-y-5 font-mono tabular-nums">
           {statItems.map((item) => (
             <div key={item.label} className="flex flex-col gap-1">
-              <dt className="text-[10px] uppercase tracking-wider text-mist">{item.label}</dt>
-              <dd className="text-sm text-silver">{typeof item.value === 'number' ? item.value.toLocaleString('en-US') : item.value}</dd>
+              <dt className="text-[11px] uppercase tracking-wider text-mist">{item.label}</dt>
+              <dd className="text-lg text-silver">{typeof item.value === 'number' ? item.value.toLocaleString('en-US') : item.value}</dd>
             </div>
           ))}
         </dl>
       )}
       {/* Buttons share the stats grid width and split it evenly, so both blocks line up edge to edge. */}
-      <div className="flex w-full gap-2 [&>button]:flex-1 [&>button]:whitespace-nowrap [&>button]:px-2">
-        <button type="button" onClick={handleShareOnX} className={BUTTON_CLASS}>
+      <div className="mt-3 flex w-full gap-2 [&>button]:flex-1 [&>button]:whitespace-nowrap [&>button]:px-2">
+        <button type="button" onClick={() => setPicker('x')} className={BUTTON_CLASS}>
           {copy.reveal.shareOnX}
         </button>
         <button type="button" onClick={handleCopyLink} className={BUTTON_CLASS}>
@@ -377,14 +344,15 @@ function CardInfo({ card, wrapped = false }: CardInfoProps) {
             {copy.reveal.share}
           </button>
         ) : null}
-        <button type="button" onClick={downloadCard} disabled={preparing} className={BUTTON_CLASS}>
-          {preparing ? copy.reveal.preparingCard : copy.reveal.downloadCard}
+        <button type="button" onClick={() => setPicker('download')} className={BUTTON_CLASS}>
+          {copy.reveal.downloadCard}
         </button>
       </div>
       <p role="status" className="min-h-5 font-mono text-xs text-mist">
         {shareState === 'copied' ? copy.reveal.copied : null}
         {shareState === 'failed' ? copy.reveal.copyFailed : null}
       </p>
+      {picker ? <ShareDialog card={card} mode={picker} onClose={() => setPicker(null)} /> : null}
     </div>
   );
 }
