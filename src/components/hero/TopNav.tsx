@@ -66,7 +66,7 @@ export default function TopNav({ logo = "/icon.png" }: { logo?: string }) {
 
           <Link
             href="/cards"
-            className="relative z-10 inline-flex items-center rounded-md border border-line bg-ink-2/80 px-4 pb-2.5 pt-3.5 font-sans text-sm text-silver backdrop-blur-sm transition-colors [box-shadow:inset_0_2px_6px_rgb(0_0_0/0.55),inset_0_-1px_0_rgb(255_255_255/0.06)] hover:border-mist focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-eye"
+            className="relative z-10 inline-flex items-center rounded-md btn-control bg-ink-2/80 px-4 pb-2.5 pt-3.5 font-sans text-sm text-silver backdrop-blur-sm transition-[filter,box-shadow] hover:brightness-125 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-eye"
           >
             All cards
           </Link>

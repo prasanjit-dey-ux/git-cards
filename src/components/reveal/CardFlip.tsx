@@ -15,7 +15,7 @@ import ShareDialog from '@/components/reveal/ShareDialog';
 import { useThemeArt } from '@/components/theme';
 
 const BUTTON_CLASS =
-  'rounded-md border border-line bg-ink-2 px-4 py-2.5 font-sans text-sm text-silver transition-colors hover:border-mist focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-eye';
+  'rounded-md btn-control bg-ink-2 px-4 py-2.5 font-sans text-sm text-silver transition-[filter,box-shadow] hover:brightness-125 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-eye';
 
 // A light, not a token colour: the white sheen that follows the pointer on the card front.
 const SHEEN_BACKGROUND =

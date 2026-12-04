@@ -46,7 +46,7 @@ export default function HandleForm({ busy, error, onSubmit, align = 'start' }: H
           {copy.form.label}
         </label>
         <div className="flex flex-col gap-3 sm:flex-row">
-          <div className="flex min-w-0 flex-1 items-center rounded-md border border-line bg-ink-2 px-3 focus-within:border-mist has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-eye">
+          <div className="flex min-w-0 flex-1 items-center rounded-md btn-control bg-ink-2 px-3 focus-within:border-mist has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-eye">
             <span aria-hidden="true" className="font-mono text-mist">
               {copy.form.prefix}
             </span>
@@ -72,7 +72,7 @@ export default function HandleForm({ busy, error, onSubmit, align = 'start' }: H
           <button
             type="submit"
             disabled={busy}
-            className="rounded-md bg-eye px-6 py-3 font-sans text-sm font-semibold text-ink transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-eye disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-md btn-primary bg-eye px-6 py-3 font-sans text-sm font-semibold text-ink transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-eye disabled:cursor-not-allowed disabled:opacity-50"
           >
             {copy.form.submit}
           </button>

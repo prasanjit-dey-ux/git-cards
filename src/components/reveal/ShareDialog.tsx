@@ -7,9 +7,9 @@ import { composeCardCached } from '@/lib/compose-card';
 import { SHARE_TEMPLATES, sharePath, type TemplateId } from '@/lib/share-templates';
 
 const BUTTON =
-  'rounded-md border border-line bg-ink-2 px-4 py-2.5 font-sans text-sm text-silver transition-colors hover:border-mist focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-eye disabled:opacity-50';
+  'rounded-md btn-control bg-ink-2 px-4 py-2.5 font-sans text-sm text-silver transition-[filter,box-shadow] hover:brightness-125 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-eye disabled:opacity-50';
 const PRIMARY =
-  'rounded-md bg-eye px-5 py-2.5 font-sans text-sm font-semibold text-ink transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-eye disabled:opacity-50';
+  'rounded-md btn-primary bg-eye px-5 py-2.5 font-sans text-sm font-semibold text-ink transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-eye disabled:opacity-50';
 
 interface ShareDialogProps {
   card: PulledCard;

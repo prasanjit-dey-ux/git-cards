@@ -9,7 +9,7 @@ import { GithubError } from '@/lib/github';
 import type { PulledCard } from '@/interfaces/card';
 
 const BUTTON_CLASS =
-  'rounded-md border border-line bg-ink-2 px-4 py-2.5 font-sans text-sm text-silver transition-colors hover:border-mist focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-eye';
+  'rounded-md btn-control bg-ink-2 px-4 py-2.5 font-sans text-sm text-silver transition-[filter,box-shadow] hover:brightness-125 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-eye';
 
 // Copied from src/components/reveal/CardFlip.tsx to keep the visuals identical
 // without dragging client code into this server component.
