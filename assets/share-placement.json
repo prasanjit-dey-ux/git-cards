@@ -1,0 +1,286 @@
+{
+  "coordinateSystem": "Pixels from top-left at native PNG size; card x/y is its top-left. Text positions are horizontally centered; y is the baseline for rarity and labels, and vertical center for names and values.",
+  "layerOrder": [
+    "background PNG",
+    "complete card image (with sleeve already applied if desired)",
+    "dynamic text"
+  ],
+  "fonts": {
+    "name": "Cinzel Regular",
+    "rarityAndStats": "DejaVu Sans Mono"
+  },
+  "layouts": [
+    {
+      "id": "classic",
+      "background": "01-classic-blank.png",
+      "canvas": {
+        "width": 1600,
+        "height": 900
+      },
+      "card": {
+        "x": 163,
+        "y": 97,
+        "width": 470,
+        "height": 705
+      },
+      "rarity": {
+        "x": 1074,
+        "y": 292,
+        "fontSize": 20,
+        "tracking": 5
+      },
+      "name": {
+        "x": 1074,
+        "y": 367,
+        "maxWidth": 680,
+        "fontSize": 78
+      },
+      "stats": {
+        "labelFontSize": 17,
+        "valueFontSize": 37,
+        "items": [
+          {
+            "key": "contributions",
+            "x": 850,
+            "labelY": 500,
+            "valueY": 536
+          },
+          {
+            "key": "mergedPRs",
+            "x": 1074,
+            "labelY": 500,
+            "valueY": 536
+          },
+          {
+            "key": "dayStreak",
+            "x": 1298,
+            "labelY": 500,
+            "valueY": 536
+          },
+          {
+            "key": "activeDays",
+            "x": 850,
+            "labelY": 608,
+            "valueY": 644
+          },
+          {
+            "key": "bestMonth",
+            "x": 1074,
+            "labelY": 608,
+            "valueY": 644
+          },
+          {
+            "key": "bestDay",
+            "x": 1298,
+            "labelY": 608,
+            "valueY": 644
+          }
+        ]
+      }
+    },
+    {
+      "id": "eclipse",
+      "background": "02-eclipse-blank.png",
+      "canvas": {
+        "width": 1600,
+        "height": 900
+      },
+      "card": {
+        "x": 973,
+        "y": 87,
+        "width": 484,
+        "height": 726
+      },
+      "rarity": {
+        "x": 528,
+        "y": 292,
+        "fontSize": 20,
+        "tracking": 5
+      },
+      "name": {
+        "x": 528,
+        "y": 367,
+        "maxWidth": 690,
+        "fontSize": 78
+      },
+      "stats": {
+        "labelFontSize": 17,
+        "valueFontSize": 37,
+        "items": [
+          {
+            "key": "contributions",
+            "x": 303,
+            "labelY": 500,
+            "valueY": 536
+          },
+          {
+            "key": "mergedPRs",
+            "x": 528,
+            "labelY": 500,
+            "valueY": 536
+          },
+          {
+            "key": "dayStreak",
+            "x": 753,
+            "labelY": 500,
+            "valueY": 536
+          },
+          {
+            "key": "activeDays",
+            "x": 303,
+            "labelY": 608,
+            "valueY": 644
+          },
+          {
+            "key": "bestMonth",
+            "x": 528,
+            "labelY": 608,
+            "valueY": 644
+          },
+          {
+            "key": "bestDay",
+            "x": 753,
+            "labelY": 608,
+            "valueY": 644
+          }
+        ]
+      }
+    },
+    {
+      "id": "relic",
+      "background": "03-relic-blank.png",
+      "canvas": {
+        "width": 1080,
+        "height": 1080
+      },
+      "card": {
+        "x": 347,
+        "y": 189,
+        "width": 386,
+        "height": 579
+      },
+      "rarity": {
+        "x": 540,
+        "y": 91,
+        "fontSize": 20,
+        "tracking": 5
+      },
+      "name": {
+        "x": 540,
+        "y": 144,
+        "maxWidth": 850,
+        "fontSize": 60
+      },
+      "stats": {
+        "labelFontSize": 16,
+        "valueFontSize": 34,
+        "items": [
+          {
+            "key": "contributions",
+            "x": 268,
+            "labelY": 852,
+            "valueY": 886
+          },
+          {
+            "key": "mergedPRs",
+            "x": 540,
+            "labelY": 852,
+            "valueY": 886
+          },
+          {
+            "key": "dayStreak",
+            "x": 812,
+            "labelY": 852,
+            "valueY": 886
+          },
+          {
+            "key": "activeDays",
+            "x": 268,
+            "labelY": 938,
+            "valueY": 972
+          },
+          {
+            "key": "bestMonth",
+            "x": 540,
+            "labelY": 938,
+            "valueY": 972
+          },
+          {
+            "key": "bestDay",
+            "x": 812,
+            "labelY": 938,
+            "valueY": 972
+          }
+        ]
+      }
+    },
+    {
+      "id": "ascension",
+      "background": "04-ascension-blank.png",
+      "canvas": {
+        "width": 1080,
+        "height": 1350
+      },
+      "card": {
+        "x": 270,
+        "y": 77,
+        "width": 540,
+        "height": 810
+      },
+      "rarity": {
+        "x": 540,
+        "y": 954,
+        "fontSize": 20,
+        "tracking": 5
+      },
+      "name": {
+        "x": 540,
+        "y": 1023,
+        "maxWidth": 890,
+        "fontSize": 72
+      },
+      "stats": {
+        "labelFontSize": 16,
+        "valueFontSize": 34,
+        "items": [
+          {
+            "key": "contributions",
+            "x": 300,
+            "labelY": 1123,
+            "valueY": 1157
+          },
+          {
+            "key": "mergedPRs",
+            "x": 540,
+            "labelY": 1123,
+            "valueY": 1157
+          },
+          {
+            "key": "dayStreak",
+            "x": 780,
+            "labelY": 1123,
+            "valueY": 1157
+          },
+          {
+            "key": "activeDays",
+            "x": 300,
+            "labelY": 1211,
+            "valueY": 1245
+          },
+          {
+            "key": "bestMonth",
+            "x": 540,
+            "labelY": 1211,
+            "valueY": 1245
+          },
+          {
+            "key": "bestDay",
+            "x": 780,
+            "labelY": 1211,
+            "valueY": 1245
+          }
+        ]
+      }
+    }
+  ]
+}
