@@ -68,7 +68,7 @@ export default function PullFlow({ variant, holo = false, wrapped = false, bg = 
     // Same for every card, so fetch them while the user is still typing their handle.
     const warm = () => {
       void preloadImage(THEME_ART[bg].cardBack, '(min-width: 768px) 420px, 62vw');
-      void preloadImage('/packaging/sleeve.png', '(min-width: 768px) 420px, 62vw');
+      void preloadImage(THEME_ART[bg].sleeve, '(min-width: 768px) 420px, 62vw');
     };
     if (typeof window.requestIdleCallback === 'function') {
       const id = window.requestIdleCallback(warm);
@@ -92,7 +92,7 @@ export default function PullFlow({ variant, holo = false, wrapped = false, bg = 
         Promise.all([
           preloadImage(c.creature.image, '(min-width: 768px) 360px, 50vw'),
           preloadImage(THEME_ART[bg].cardBack, '(min-width: 768px) 420px, 62vw'),
-          preloadImage('/packaging/sleeve.png', '(min-width: 768px) 420px, 62vw'),
+          preloadImage(THEME_ART[bg].sleeve, '(min-width: 768px) 420px, 62vw'),
           preloadImage(c.avatarUrl),
         ]),
         wait(PRELOAD_TIMEOUT_MS),

@@ -13,8 +13,10 @@ export const THEME_ART = {
       stripGlow: '/packaging/pack/strip-glow.webp',
       body: '/packaging/pack/body.webp',
       bodyGlow: '/packaging/pack/body-glow.webp',
+      cover: null,
     },
     cardBack: '/packaging/card-back-v2.png',
+    sleeve: '/packaging/sleeve.png',
   },
   eclipse: {
     pack: {
@@ -23,8 +25,11 @@ export const THEME_ART = {
       stripGlow: '/packaging/eclipse/strip-glow.webp',
       body: '/packaging/eclipse/body.webp',
       bodyGlow: '/packaging/eclipse/body-glow.webp',
+      // front panel of the open pack, so the card can rise out from inside it
+      cover: '/packaging/eclipse/cover.webp',
     },
     cardBack: '/packaging/eclipse/card-back.webp',
+    sleeve: '/packaging/eclipse/sleeve.webp',
   },
 } as const;
 

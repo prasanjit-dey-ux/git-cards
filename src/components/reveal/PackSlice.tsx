@@ -23,14 +23,16 @@ interface PackSliceProps {
   // 'residue' is the torn body lingering (and fading) during the video stage.
   phase: 'pack' | 'tearing' | 'residue';
   onTear: () => void;
+  avatarUrl?: string;
 }
 
 function prefersReducedMotion(): boolean {
   return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-export default function PackSlice({ phase, onTear }: PackSliceProps) {
-  const PACK_ART = useThemeArt().pack;
+export default function PackSlice({ phase, onTear, avatarUrl }: PackSliceProps) {
+  const art = useThemeArt();
+  const PACK_ART = art.pack;
   const [line, setLine] = useState<Line | null>(null);
   const [dragging, setDragging] = useState(false);
   const [tearDir, setTearDir] = useState<TearDir>(1);
@@ -140,6 +142,23 @@ export default function PackSlice({ phase, onTear }: PackSliceProps) {
                 sizes={IMAGE_SIZES}
                 className={`pointer-events-none object-contain ${torn ? 'animate-tear-glow' : 'opacity-0'}`}
               />
+              {PACK_ART.cover ? (
+                <>
+                  {/* Card back rises out of the pack: drawn between the open body (behind) and its front panel (in front). */}
+                  <div
+                    className={`absolute left-[6.05%] top-[-15.3%] aspect-[2/3] w-[87.9%] ${torn ? 'motion-safe:animate-card-rise' : 'invisible'}`}
+                  >
+                    {avatarUrl ? (
+                      <div className="absolute left-1/2 top-[49.2%] aspect-square w-[62.8%] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full">
+                        {/* eslint-disable-next-line @next/next/no-img-element -- remote GitHub avatar, no remote image config */}
+                        <img src={avatarUrl} alt="" className="size-full object-cover" />
+                      </div>
+                    ) : null}
+                    <Image src={art.cardBack} alt="" fill sizes={IMAGE_SIZES} className="pointer-events-none object-contain" />
+                  </div>
+                  <Image src={PACK_ART.cover} alt="" fill sizes={IMAGE_SIZES} className="pointer-events-none object-contain" />
+                </>
+              ) : null}
             </div>
           </div>
           <div

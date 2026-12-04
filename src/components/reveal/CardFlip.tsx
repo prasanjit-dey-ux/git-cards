@@ -203,13 +203,14 @@ interface CardFrontProps {
 }
 
 function CardFront({ name, image }: CardFrontProps) {
+  const art = useThemeArt();
   return (
     <div className="absolute inset-0 [backface-visibility:hidden] [transform:rotateY(180deg)]">
       <div className="absolute inset-[7.1%_8.7%_8.8%_8.7%]">
         <Image src={image} alt={name} fill sizes="(min-width: 768px) 360px, 50vw" className="object-cover" />
       </div>
       <Image
-        src="/packaging/sleeve.png"
+        src={art.sleeve}
         alt=""
         fill
         sizes="(min-width: 768px) 420px, 62vw"
