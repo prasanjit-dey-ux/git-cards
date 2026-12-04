@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { getImageProps } from 'next/image';
 import Hero from '@/components/hero/Hero';
 import HeroCentered from '@/components/hero/HeroCentered';
@@ -61,6 +61,20 @@ export default function PullFlow({ variant, holo = false, wrapped = false }: Pul
   const [status, setStatus] = useState<Status>('idle');
   const [message, setMessage] = useState<string | null>(null);
   const [card, setCard] = useState<PulledCard | null>(null);
+
+  useEffect(() => {
+    // Same for every card, so fetch them while the user is still typing their handle.
+    const warm = () => {
+      void preloadImage('/packaging/card-back-v2.png', '(min-width: 768px) 420px, 62vw');
+      void preloadImage('/packaging/sleeve.png', '(min-width: 768px) 420px, 62vw');
+    };
+    if (typeof window.requestIdleCallback === 'function') {
+      const id = window.requestIdleCallback(warm);
+      return () => window.cancelIdleCallback(id);
+    }
+    const t = window.setTimeout(warm, 300);
+    return () => window.clearTimeout(t);
+  }, []);
 
   async function handleSubmit(handle: string) {
     setStatus('loading');
