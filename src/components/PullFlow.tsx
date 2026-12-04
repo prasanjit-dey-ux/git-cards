@@ -1,13 +1,13 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { getImageProps } from 'next/image';
 import Hero from '@/components/hero/Hero';
 import HeroCentered from '@/components/hero/HeroCentered';
 import RevealStage from '@/components/reveal/RevealStage';
 import { copy } from '@/content/copy';
 import type { CardError, PulledCard } from '@/interfaces/card';
-import { THEME_ART, ThemeProvider } from '@/components/theme';
+import { THEME_ART, ThemeProvider, type Theme } from '@/components/theme';
 
 const MIN_ANALYSIS_MS = 1800;
 const PRELOAD_TIMEOUT_MS = 8000;
@@ -20,6 +20,20 @@ interface PullFlowProps {
   holo?: boolean;
   wrapped?: boolean;
   bg?: 'default' | 'eclipse';
+}
+
+function subscribeTheme(onChange: () => void) {
+  window.addEventListener('theme-change', onChange);
+  window.addEventListener('storage', onChange);
+  return () => {
+    window.removeEventListener('theme-change', onChange);
+    window.removeEventListener('storage', onChange);
+  };
+}
+
+function readSavedTheme(): Theme | null {
+  const v = window.localStorage.getItem('theme');
+  return v === 'default' || v === 'eclipse' ? v : null;
 }
 
 function wait(ms: number): Promise<void> {
@@ -59,7 +73,15 @@ async function requestCard(handle: string): Promise<Outcome> {
   }
 }
 
-export default function PullFlow({ variant, holo = false, wrapped = false, bg = 'default' }: PullFlowProps) {
+export default function PullFlow({ variant, holo = false, wrapped = false, bg: initialBg = 'default' }: PullFlowProps) {
+  // The site-wide theme pick (TopNav switcher) is remembered on this device.
+  const saved = useSyncExternalStore(subscribeTheme, readSavedTheme, () => null);
+  const bg: Theme = saved ?? initialBg;
+
+  function changeTheme(next: Theme) {
+    window.localStorage.setItem('theme', next);
+    window.dispatchEvent(new Event('theme-change'));
+  }
   const [status, setStatus] = useState<Status>('idle');
   const [message, setMessage] = useState<string | null>(null);
   const [card, setCard] = useState<PulledCard | null>(null);
@@ -125,7 +147,7 @@ export default function PullFlow({ variant, holo = false, wrapped = false, bg = 
     <ThemeProvider value={bg}>
       <main data-theme={bg} className="relative min-h-svh">
         <div inert={revealOpen}>
-          {variant === 'center' ? <HeroCentered {...heroProps} /> : <Hero {...heroProps} bg={bg} />}
+          {variant === 'center' ? <HeroCentered {...heroProps} /> : <Hero {...heroProps} bg={bg} onThemeChange={changeTheme} />}
         </div>
         {revealOpen ? <RevealStage card={card} onClose={handleClose} holo={holo} wrapped={wrapped} bg={bg} /> : null}
       </main>
