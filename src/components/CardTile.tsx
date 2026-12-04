@@ -33,20 +33,23 @@ export default function CardTile({ creature }: { creature: Creature }) {
   );
 }
 
-function CardLightbox({ creature, onClose }: { creature: Creature; onClose: () => void }) {
+export function CardLightbox({ creature, onClose }: { creature: Creature; onClose: () => void }) {
   const tiltRef = useSpringTilt<HTMLDivElement>();
   const closeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     closeRef.current?.focus();
+    // Capture phase + stopPropagation: Escape closes only this view, not the reveal dialog underneath.
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key !== 'Escape') return;
+      e.stopPropagation();
+      onClose();
     };
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    window.addEventListener('keydown', onKey);
+    window.addEventListener('keydown', onKey, true);
     return () => {
-      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('keydown', onKey, true);
       document.body.style.overflow = prevOverflow;
     };
   }, [onClose]);

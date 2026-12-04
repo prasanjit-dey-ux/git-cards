@@ -9,6 +9,7 @@ import { useTilt } from '@/components/reveal/useTilt';
 import { useSpringTilt } from '@/components/reveal/useSpringTilt';
 import HoloCardFront from '@/components/reveal/HoloCardFront';
 import WrappedStats from '@/components/reveal/WrappedStats';
+import { CardLightbox } from '@/components/CardTile';
 
 const BUTTON_CLASS =
   'rounded-md border border-line bg-ink-2 px-4 py-2.5 font-sans text-sm text-silver transition-colors hover:border-mist focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-eye';
@@ -98,11 +99,16 @@ interface HoloCardFlipProps {
 function HoloCardFlip({ card, flipped, onFlip, wrapped = false }: HoloCardFlipProps) {
   const { creature } = card;
   const tiltRef = useSpringTilt<HTMLDivElement>();
+  // Once flipped, clicking the card opens it large (same view as the All cards page).
+  const [enlarged, setEnlarged] = useState(false);
 
   return (
     <div className="flex w-full flex-col items-center gap-6 lg:flex-row lg:justify-center lg:gap-12">
       <div className="flex shrink-0 flex-col items-center gap-6">
-        <div className="animate-card-in relative w-[min(86vw,calc(64svh*2/3),400px)] aspect-[2/3] [perspective:1200px]">
+        <div
+          onClick={flipped ? () => setEnlarged(true) : undefined}
+          className={`animate-card-in relative w-[min(86vw,calc(64svh*2/3),400px)] aspect-[2/3] [perspective:1200px] ${flipped ? 'cursor-zoom-in' : ''}`}
+        >
           <div ref={tiltRef} className="group relative size-full [transform-style:preserve-3d]" style={TILT_STYLE}>
             <div
               className="relative size-full [transform-style:preserve-3d]"
@@ -133,6 +139,7 @@ function HoloCardFlip({ card, flipped, onFlip, wrapped = false }: HoloCardFlipPr
         )}
       </div>
       {flipped ? <CardInfo card={card} wrapped={wrapped} /> : null}
+      {enlarged ? <CardLightbox creature={creature} onClose={() => setEnlarged(false)} /> : null}
     </div>
   );
 }
