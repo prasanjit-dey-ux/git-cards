@@ -77,12 +77,17 @@ export default function HandleForm({ busy, error, onSubmit, align = 'start' }: H
             {copy.form.submit}
           </button>
         </div>
-        {shownError ? (
-          <p id={errorId} role="alert" className={`font-sans text-sm text-mythic ${errorAlign}`}>
-            {shownError}
-          </p>
-        ) : null}
       </form>
+      {/* Like the loader: placed absolutely under the form, so the message never pushes the layout up. */}
+      {shownError && !busy ? (
+        <p
+          id={errorId}
+          role="alert"
+          className={`absolute inset-x-0 top-full mt-5 animate-[fade-in_300ms_ease-out] font-sans text-sm text-mythic ${errorAlign}`}
+        >
+          {shownError}
+        </p>
+      ) : null}
       {busy ? <AnalysisLog handle={normalizeHandle(value)} align={align} /> : null}
     </div>
   );
