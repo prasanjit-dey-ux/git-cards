@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { getImageProps } from 'next/image';
 import Hero from '@/components/hero/Hero';
 import HeroCentered from '@/components/hero/HeroCentered';
 import RevealStage from '@/components/reveal/RevealStage';
@@ -8,7 +9,7 @@ import { copy } from '@/content/copy';
 import type { CardError, PulledCard } from '@/interfaces/card';
 
 const MIN_ANALYSIS_MS = 1800;
-const PRELOAD_TIMEOUT_MS = 4000;
+const PRELOAD_TIMEOUT_MS = 8000;
 
 type Status = 'idle' | 'loading' | 'error' | 'result';
 type Outcome = { ok: true; card: PulledCard } | { ok: false; message: string };
@@ -25,12 +26,20 @@ function wait(ms: number): Promise<void> {
   });
 }
 
-function preloadImage(src: string): Promise<void> {
+function preloadImage(src: string, sizes?: string): Promise<void> {
   return new Promise((resolve) => {
     const img = new Image();
     img.onload = () => resolve();
     img.onerror = () => resolve();
-    img.src = src;
+    if (sizes) {
+      // Mirror the exact URL/srcset next/image will request so the browser cache is hit.
+      const { props } = getImageProps({ src, alt: '', fill: true, sizes });
+      img.sizes = props.sizes ?? '';
+      img.srcset = props.srcSet ?? '';
+      img.src = props.src;
+    } else {
+      img.src = src;
+    }
   });
 }
 
@@ -62,7 +71,16 @@ export default function PullFlow({ variant, holo = false, wrapped = false }: Pul
     if (remaining > 0) await wait(remaining);
 
     if (outcome.ok) {
-      await Promise.race([preloadImage(outcome.card.creature.image), wait(PRELOAD_TIMEOUT_MS)]);
+      const c = outcome.card;
+      await Promise.race([
+        Promise.all([
+          preloadImage(c.creature.image, '(min-width: 768px) 360px, 50vw'),
+          preloadImage('/packaging/card-back-v2.png', '(min-width: 768px) 420px, 62vw'),
+          preloadImage('/packaging/sleeve.png', '(min-width: 768px) 420px, 62vw'),
+          preloadImage(c.avatarUrl),
+        ]),
+        wait(PRELOAD_TIMEOUT_MS),
+      ]);
       setCard(outcome.card);
       setStatus('result');
     } else {
