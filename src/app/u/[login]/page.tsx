@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import { copy } from '@/content/copy';
+import { bestMonth, bestWeekday } from '@/lib/wrapped';
 import { getCard, HANDLE_REGEX } from '@/lib/card';
 import { GithubError } from '@/lib/github';
 import type { PulledCard } from '@/interfaces/card';
@@ -110,6 +111,8 @@ export default async function Page({ params }: PageProps) {
     { label: copy.stats.mergedPrs, value: card.stats.mergedPrs },
     { label: copy.stats.longestStreak, value: card.stats.longestStreak },
     { label: copy.stats.activeDays, value: card.stats.activeDays },
+    { label: copy.stats.bestMonth, value: bestMonth(card.stats.days) ?? '—' },
+    { label: copy.stats.bestDay, value: bestWeekday(card.stats.days) ?? '—' },
   ];
 
   return (
@@ -127,11 +130,11 @@ export default async function Page({ params }: PageProps) {
         <h1 className="mt-1 font-display text-3xl text-silver">{card.creature.name}</h1>
         <p className="mt-2 font-display text-xl text-silver">@{card.login}</p>
       </div>
-      <dl className="grid w-full max-w-md grid-cols-4 gap-2 font-mono tabular-nums">
+      <dl className="grid w-full max-w-md grid-cols-3 gap-x-2 gap-y-4 font-mono tabular-nums">
         {statItems.map((item) => (
           <div key={item.label} className="flex flex-col gap-1">
             <dt className="text-[10px] uppercase tracking-wider text-mist">{item.label}</dt>
-            <dd className="text-sm text-silver">{item.value.toLocaleString('en-US')}</dd>
+            <dd className="text-sm text-silver">{typeof item.value === 'number' ? item.value.toLocaleString('en-US') : item.value}</dd>
           </div>
         ))}
       </dl>

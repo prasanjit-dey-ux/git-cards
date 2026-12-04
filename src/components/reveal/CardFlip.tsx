@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { copy } from '@/content/copy';
+import { bestMonth, bestWeekday } from '@/lib/wrapped';
 import { composeCard } from '@/lib/compose-card';
 import type { PulledCard, Rarity } from '@/interfaces/card';
 import { useTilt } from '@/components/reveal/useTilt';
@@ -339,6 +340,8 @@ function CardInfo({ card, wrapped = false }: CardInfoProps) {
     { label: copy.stats.mergedPrs, value: stats.mergedPrs },
     { label: copy.stats.longestStreak, value: stats.longestStreak },
     { label: copy.stats.activeDays, value: stats.activeDays },
+    { label: copy.stats.bestMonth, value: bestMonth(stats.days) ?? '—' },
+    { label: copy.stats.bestDay, value: bestWeekday(stats.days) ?? '—' },
   ];
 
   return (
@@ -352,11 +355,11 @@ function CardInfo({ card, wrapped = false }: CardInfoProps) {
       {wrapped ? (
         <WrappedStats stats={stats} rarity={rarity} />
       ) : (
-        <dl className="grid w-full grid-cols-4 gap-2 font-mono tabular-nums">
+        <dl className="grid w-full grid-cols-3 gap-x-2 gap-y-4 font-mono tabular-nums">
           {statItems.map((item) => (
             <div key={item.label} className="flex flex-col gap-1">
               <dt className="text-[10px] uppercase tracking-wider text-mist">{item.label}</dt>
-              <dd className="text-sm text-silver">{item.value.toLocaleString('en-US')}</dd>
+              <dd className="text-sm text-silver">{typeof item.value === 'number' ? item.value.toLocaleString('en-US') : item.value}</dd>
             </div>
           ))}
         </dl>

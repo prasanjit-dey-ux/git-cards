@@ -68,6 +68,8 @@ export const copy = {
     mergedPrs: 'Merged PRs',
     longestStreak: 'Day streak',
     activeDays: 'Active days',
+    bestMonth: 'Best month',
+    bestDay: 'Best day',
     issues: 'Issues',
     reviews: 'Reviews',
     score: 'Score',
