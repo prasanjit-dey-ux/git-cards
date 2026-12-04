@@ -46,7 +46,6 @@ export default function AllCardsPage() {
           href="/"
           className="inline-flex items-center gap-2 rounded-md border border-line bg-ink-2 px-4 py-2.5 font-sans text-sm text-silver transition-colors hover:border-mist focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-eye"
         >
-          <span aria-hidden="true">←</span>
           Back
         </Link>
         <p className="font-mono text-xs uppercase tracking-[0.2em] text-mist">{total} cards</p>

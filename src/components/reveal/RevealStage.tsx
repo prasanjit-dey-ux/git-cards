@@ -198,9 +198,6 @@ export default function RevealStage({ card, onClose, holo = false, wrapped = fal
         onClick={onClose}
         className="absolute left-4 top-4 z-20 inline-flex items-center gap-2 rounded-md border border-line bg-ink-2 px-4 py-2.5 font-sans text-sm text-silver transition-colors hover:border-mist focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-eye sm:left-6 sm:top-6"
       >
-        <span aria-hidden="true">
-          ←
-        </span>
         {copy.reveal.close}
       </button>
     </div>

@@ -345,16 +345,11 @@ function CardInfo({ card, wrapped = false }: CardInfoProps) {
       {wrapped ? (
         <WrappedStats stats={stats} rarity={rarity} />
       ) : (
-        <dl className="grid w-full grid-cols-2 gap-2 sm:grid-cols-4">
+        <dl className="grid w-full grid-cols-4 gap-2 font-mono tabular-nums">
           {statItems.map((item) => (
-            <div
-              key={item.label}
-              className="flex flex-col-reverse items-center gap-1.5 rounded-xl border border-line bg-ink-2/70 px-3 py-4 backdrop-blur-sm"
-            >
-              <dt className="font-mono text-[10px] uppercase tracking-[0.15em] text-mist">{item.label}</dt>
-              <dd className="font-display text-3xl leading-none tabular-nums text-silver">
-                {item.value.toLocaleString('en-US')}
-              </dd>
+            <div key={item.label} className="flex flex-col gap-1">
+              <dt className="text-[10px] uppercase tracking-wider text-mist">{item.label}</dt>
+              <dd className="text-sm text-silver">{item.value.toLocaleString('en-US')}</dd>
             </div>
           ))}
         </dl>
