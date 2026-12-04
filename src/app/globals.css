@@ -7,6 +7,9 @@
   --color-silver: #d9e2ee;
   --color-mist: #8a98ad;
   --color-eye: #35e0a1;
+  /* Control shadow, same recipe as Trenchers (dark): hairline ring + top highlight + soft drop; pressed keeps only the ring. */
+  --shadow-control: 0 0 0 1px rgb(255 255 255/.10), inset 0 1px 0 rgb(255 255 255/.08), 0 2px 6px rgb(0 0 0/.6);
+  --shadow-pressed: 0 0 0 1px rgb(255 255 255/.10);
 
   --color-common: #b58a5a;
   --color-rare: #7fd6c2;
