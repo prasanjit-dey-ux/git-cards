@@ -10,6 +10,7 @@ const TILT_STYLE: CSSProperties = { transform: 'rotateX(var(--rx, 0deg)) rotateY
 // One card in the All cards grid. Click opens it large, with the same spring tilt and holo foil as the reveal.
 export default function CardTile({ creature }: { creature: Creature }) {
   const [open, setOpen] = useState(false);
+  const [loaded, setLoaded] = useState(false);
 
   return (
     <li className="flex flex-col gap-2">
@@ -19,12 +20,14 @@ export default function CardTile({ creature }: { creature: Creature }) {
         aria-label={`Enlarge ${creature.name}`}
         className="relative aspect-[2/3] cursor-zoom-in overflow-hidden rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-eye"
       >
+        <span aria-hidden className={`absolute inset-0 rounded-lg bg-ink-2 transition-opacity duration-300 ${loaded ? 'opacity-0' : 'animate-pulse'}`} />
         <Image
           src={creature.image}
           alt={creature.name}
           fill
           sizes="(min-width: 1024px) 300px, (min-width: 768px) 33vw, (min-width: 420px) 50vw, 100vw"
-          className="object-cover"
+          onLoad={() => setLoaded(true)}
+          className={`object-cover transition-opacity duration-300 ${loaded ? 'opacity-100' : 'opacity-0'}`}
         />
       </button>
       <p className="truncate font-mono text-sm text-silver">{creature.name}</p>
@@ -36,6 +39,7 @@ export default function CardTile({ creature }: { creature: Creature }) {
 export function CardLightbox({ creature, onClose }: { creature: Creature; onClose: () => void }) {
   const tiltRef = useSpringTilt<HTMLDivElement>();
   const closeRef = useRef<HTMLButtonElement>(null);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     closeRef.current?.focus();
@@ -75,7 +79,16 @@ export function CardLightbox({ creature, onClose }: { creature: Creature; onClos
         className="animate-card-in relative aspect-[2/3] w-[min(86vw,calc(78svh*2/3),480px)] [perspective:1200px]"
       >
         <div ref={tiltRef} className={`holo-card holo-${creature.rarity} relative size-full overflow-hidden rounded-[4%]`} style={TILT_STYLE}>
-          <Image src={creature.image} alt={creature.name} fill priority sizes="480px" className="object-cover" />
+          <span aria-hidden className={`absolute inset-0 bg-ink-2 ${loaded ? 'hidden' : 'animate-pulse'}`} />
+          <Image
+            src={creature.image}
+            alt={creature.name}
+            fill
+            priority
+            sizes="480px"
+            onLoad={() => setLoaded(true)}
+            className={`object-cover transition-opacity duration-300 ${loaded ? 'opacity-100' : 'opacity-0'}`}
+          />
           <i aria-hidden className="holo-foil" />
           <i aria-hidden className="holo-glare" />
         </div>
