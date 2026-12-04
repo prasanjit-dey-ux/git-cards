@@ -16,6 +16,7 @@ export interface ShareTemplate {
   width: number;
   height: number;
   card: { x: number; y: number; width: number; height: number };
+  footerY: number; // vertical centre of the site / @login line
   rarity: { x: number; y: number; fontSize: number; tracking: number };
   name: { x: number; y: number; maxWidth: number; fontSize: number };
   stats: {
@@ -38,6 +39,7 @@ export const SHARE_TEMPLATES: ShareTemplate[] = [
     thumb: '/share/classic-thumb.jpg',
     width: 1600,
     height: 900,
+    footerY: 828,
     card: { x: 163, y: 97, width: 470, height: 705 },
     rarity: { x: 1074, y: 292, fontSize: 20, tracking: 5 },
     name: { x: 1074, y: 367, maxWidth: 680, fontSize: 78 },
@@ -50,6 +52,7 @@ export const SHARE_TEMPLATES: ShareTemplate[] = [
     thumb: '/share/eclipse-thumb.jpg',
     width: 1600,
     height: 900,
+    footerY: 828,
     card: { x: 973, y: 87, width: 484, height: 726 },
     rarity: { x: 528, y: 292, fontSize: 20, tracking: 5 },
     name: { x: 528, y: 367, maxWidth: 690, fontSize: 78 },
@@ -62,6 +65,7 @@ export const SHARE_TEMPLATES: ShareTemplate[] = [
     thumb: '/share/relic-thumb.jpg',
     width: 1080,
     height: 1080,
+    footerY: 1018,
     card: { x: 347, y: 189, width: 386, height: 579 },
     rarity: { x: 540, y: 91, fontSize: 20, tracking: 5 },
     name: { x: 540, y: 144, maxWidth: 850, fontSize: 60 },
@@ -74,6 +78,7 @@ export const SHARE_TEMPLATES: ShareTemplate[] = [
     thumb: '/share/ascension-thumb.jpg',
     width: 1080,
     height: 1350,
+    footerY: 1290,
     card: { x: 270, y: 77, width: 540, height: 810 },
     rarity: { x: 540, y: 954, fontSize: 20, tracking: 5 },
     name: { x: 540, y: 1023, maxWidth: 890, fontSize: 72 },
@@ -111,6 +116,9 @@ export const SHARE_COLORS = {
     unique: '#c9b8ff',
   },
 } as const;
+
+// Footer line: site on the left, @login on the right, vertically centred on y.
+export const SHARE_FOOTER = { site: 'git.prasanjitdey.com', padX: 76, fontSize: 20, tracking: 1 };
 // Public URL of a card's share page for a template.
 // Public URL of a card's share page for a template; the classic one is the plain card URL.
 export function sharePath(login: string, id: TemplateId): string {

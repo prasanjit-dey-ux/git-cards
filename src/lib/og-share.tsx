@@ -7,6 +7,7 @@ import { copy } from '@/content/copy';
 import type { PulledCard } from '@/interfaces/card';
 import {
   SHARE_COLORS,
+  SHARE_FOOTER,
   SLEEVE_WINDOW,
   STAT_LABELS,
   statValues,
@@ -109,6 +110,40 @@ export async function renderShareImage(card: PulledCard, t: ShareTemplate): Prom
             </Text>
           </div>
         ))}
+        <div
+          style={{
+            position: 'absolute',
+            left: SHARE_FOOTER.padX,
+            top: t.footerY - 15,
+            height: 30,
+            display: 'flex',
+            alignItems: 'center',
+            fontFamily: 'Plex Mono',
+            fontSize: SHARE_FOOTER.fontSize,
+            letterSpacing: SHARE_FOOTER.tracking,
+            color: SHARE_COLORS.mist,
+            whiteSpace: 'nowrap',
+          }}
+        >
+          {SHARE_FOOTER.site}
+        </div>
+        <div
+          style={{
+            position: 'absolute',
+            right: SHARE_FOOTER.padX,
+            top: t.footerY - 15,
+            height: 30,
+            display: 'flex',
+            alignItems: 'center',
+            fontFamily: 'Plex Mono',
+            fontSize: SHARE_FOOTER.fontSize,
+            letterSpacing: SHARE_FOOTER.tracking,
+            color: SHARE_COLORS.mist,
+            whiteSpace: 'nowrap',
+          }}
+        >
+          {`@${card.login}`}
+        </div>
       </div>
     ),
     {

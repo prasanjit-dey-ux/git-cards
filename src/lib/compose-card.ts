@@ -3,6 +3,7 @@ import type { PulledCard } from '@/interfaces/card';
 import {
   DEFAULT_TEMPLATE,
   SHARE_COLORS,
+  SHARE_FOOTER,
   SLEEVE_WINDOW,
   STAT_LABELS,
   statValues,
@@ -105,6 +106,16 @@ export async function composeCard(card: PulledCard, templateId: TemplateId = DEF
     setLetterSpacing(ctx, 0);
     ctx.fillText(values[item.key], item.x, item.valueY);
   }
+
+  // 5. Footer: site on the left, @login on the right, both centred on footer y.
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = SHARE_COLORS.mist;
+  ctx.font = `${SHARE_FOOTER.fontSize}px ${mono}`;
+  setLetterSpacing(ctx, SHARE_FOOTER.tracking);
+  ctx.textAlign = 'left';
+  ctx.fillText(SHARE_FOOTER.site, SHARE_FOOTER.padX, t.footerY);
+  ctx.textAlign = 'right';
+  ctx.fillText(`@${card.login}`, t.width - SHARE_FOOTER.padX, t.footerY);
 
   return new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('Canvas export failed'))), 'image/png');
