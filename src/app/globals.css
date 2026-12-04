@@ -163,9 +163,9 @@ body {
 .holo-foil,.holo-glare{position:absolute;inset:0;pointer-events:none;border-radius:4%}
 .holo-foil{background:var(--rainbow) calc(var(--px,50)*1%) calc(var(--py,50)*1%)/400% 400%;mix-blend-mode:color-dodge;opacity:calc(.12 + var(--hyp,0)*.68);filter:brightness(.7) contrast(1.5) saturate(1.4);transition:opacity .35s ease}
 .holo-foil::after{content:"";position:absolute;inset:0;background:inherit;mask:var(--glitter) 0 0/140px 140px;filter:brightness(1.8)}
-.holo-glare{background:radial-gradient(farthest-corner circle at calc(var(--px,50)*1%) calc(var(--py,50)*1%),rgb(255 255 255/.55),rgb(255 255 255/.08) 38%,rgb(0 0 0/.2));mix-blend-mode:overlay;opacity:0;transition:opacity .35s ease}
+.holo-glare{background:radial-gradient(farthest-corner circle at calc(var(--px,50)*1%) calc(var(--py,50)*1%),rgb(255 255 255/.28),rgb(255 255 255/.04) 30%,rgb(0 0 0/.08));mix-blend-mode:overlay;opacity:0;transition:opacity .35s ease}
 /* the glare is centred on the cursor and only shows while hovering (data-tilting is set by useSpringTilt) */
-[data-tilting] .holo-glare{opacity:calc(.3 + var(--hyp,0)*.4)}
+[data-tilting] .holo-glare{opacity:calc(.15 + var(--hyp,0)*.2)}
 /* rarity ladder */
 .holo-common .holo-foil{inset:7.1% 8.7% 8.8%;mask:var(--glitter) 0 0/110px 110px;opacity:calc(.22 + var(--hyp,0)*.63)}
 .holo-common .holo-foil::after{display:none}
