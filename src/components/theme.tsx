@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext } from 'react';
+import { createContext, useContext, useSyncExternalStore } from 'react';
 
 export type Theme = 'default' | 'eclipse';
 
@@ -39,4 +39,23 @@ export const ThemeProvider = ThemeContext.Provider;
 
 export function useThemeArt() {
   return THEME_ART[useContext(ThemeContext)];
+}
+
+function subscribeTheme(onChange: () => void) {
+  window.addEventListener('theme-change', onChange);
+  window.addEventListener('storage', onChange);
+  return () => {
+    window.removeEventListener('theme-change', onChange);
+    window.removeEventListener('storage', onChange);
+  };
+}
+
+function readSavedTheme(): Theme | null {
+  const v = window.localStorage.getItem('theme');
+  return v === 'default' || v === 'eclipse' ? v : null;
+}
+
+// The theme picked with the TopNav switcher on this device, or null if none yet.
+export function useSavedTheme(): Theme | null {
+  return useSyncExternalStore(subscribeTheme, readSavedTheme, () => null);
 }

@@ -1,13 +1,13 @@
 'use client';
 
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useState } from 'react';
 import { getImageProps } from 'next/image';
 import Hero from '@/components/hero/Hero';
 import HeroCentered from '@/components/hero/HeroCentered';
 import RevealStage from '@/components/reveal/RevealStage';
 import { copy } from '@/content/copy';
 import type { CardError, PulledCard } from '@/interfaces/card';
-import { THEME_ART, ThemeProvider, type Theme } from '@/components/theme';
+import { THEME_ART, ThemeProvider, useSavedTheme, type Theme } from '@/components/theme';
 
 const MIN_ANALYSIS_MS = 1800;
 const PRELOAD_TIMEOUT_MS = 8000;
@@ -20,20 +20,6 @@ interface PullFlowProps {
   holo?: boolean;
   wrapped?: boolean;
   bg?: 'default' | 'eclipse';
-}
-
-function subscribeTheme(onChange: () => void) {
-  window.addEventListener('theme-change', onChange);
-  window.addEventListener('storage', onChange);
-  return () => {
-    window.removeEventListener('theme-change', onChange);
-    window.removeEventListener('storage', onChange);
-  };
-}
-
-function readSavedTheme(): Theme | null {
-  const v = window.localStorage.getItem('theme');
-  return v === 'default' || v === 'eclipse' ? v : null;
 }
 
 function wait(ms: number): Promise<void> {
@@ -75,7 +61,7 @@ async function requestCard(handle: string): Promise<Outcome> {
 
 export default function PullFlow({ variant, holo = false, wrapped = false, bg: initialBg = 'default' }: PullFlowProps) {
   // The site-wide theme pick (TopNav switcher) is remembered on this device.
-  const saved = useSyncExternalStore(subscribeTheme, readSavedTheme, () => null);
+  const saved = useSavedTheme();
   const bg: Theme = saved ?? initialBg;
 
   function changeTheme(next: Theme) {

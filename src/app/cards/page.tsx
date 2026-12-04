@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
 import Link from 'next/link';
 import type { Rarity } from '@/interfaces/card';
 import { copy } from '@/content/copy';
 import { creaturesByRarity } from '@/lib/catalog';
 import { RARITY_DOT, RARITY_TEXT } from '@/components/reveal/CardFlip';
 import CardTile from '@/components/CardTile';
+import ThemedPage from '@/components/ThemedPage';
 
 export const metadata: Metadata = {
   title: 'All cards · Commit Creatures',
@@ -34,12 +34,7 @@ export default function AllCardsPage() {
   const total = ORDER.reduce((sum, r) => sum + creaturesByRarity(r).length, 0);
 
   return (
-    <main className="relative isolate min-h-svh">
-      {/* Same nebula backdrop as the home page and the reveal, fixed so it stays put while the grid scrolls. */}
-      <div aria-hidden="true" className="fixed inset-0 -z-10">
-        <Image src="/bg/hero.webp" alt="" fill priority sizes="100vw" className="object-cover" />
-        <div className="absolute inset-0 bg-ink/55" />
-      </div>
+    <ThemedPage>
       <div className="mx-auto w-full max-w-7xl px-4 pb-24 pt-8 md:px-10">
       <header className="flex items-center justify-between gap-4">
         <Link
@@ -110,6 +105,6 @@ export default function AllCardsPage() {
         </ol>
       </section>
       </div>
-    </main>
+    </ThemedPage>
   );
 }
