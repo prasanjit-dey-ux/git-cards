@@ -18,7 +18,7 @@ export default function ThemeSwitch({ theme, onChange }: ThemeSwitchProps) {
     <div
       role="radiogroup"
       aria-label="Theme"
-      className="fixed bottom-5 right-5 z-30 flex items-center gap-1 rounded-lg bg-ink/70 p-1 shadow-[inset_0_0_0_1px_var(--color-line)] backdrop-blur-sm"
+      className="fixed bottom-5 right-5 z-30 flex items-center gap-1 rounded-[10px] bg-ink/70 p-1 shadow-[inset_0_0_0_1px_var(--color-line)] backdrop-blur-sm"
     >
       {THEMES.map((t) => (
         <button
