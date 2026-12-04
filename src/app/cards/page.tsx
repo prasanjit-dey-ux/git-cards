@@ -94,15 +94,20 @@ export default function AllCardsPage() {
             </li>
           ))}
         </ol>
-        <ul className="mt-10 flex flex-wrap gap-x-8 gap-y-3 font-mono text-xs">
+        {/* Rarity ladder: one step per tier, coloured top rule, climbing left to right. */}
+        <ol className="mt-12 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-6">
           {ORDER.map((r) => (
-            <li key={r} className="flex items-center gap-2">
-              <span aria-hidden="true" className={`size-2 rounded-full ${RARITY_DOT[r]}`} />
-              <span className={RARITY_TEXT[r]}>{copy.rarities[r].name}</span>
-              <span className="text-mist">{copy.rarities[r].odds}</span>
+            <li key={r} className="flex flex-col gap-1.5 border-t-2 pt-3" style={{ borderColor: `var(--color-${r})` }}>
+              <span className="font-display text-lg" style={{ color: `var(--color-${r})` }}>
+                {copy.rarities[r].name}
+              </span>
+              <span className="font-mono text-xs text-silver">{copy.rarities[r].odds}</span>
+              <span className="font-mono text-[11px] text-mist">
+                {creaturesByRarity(r).length} {creaturesByRarity(r).length === 1 ? 'card' : 'cards'}
+              </span>
             </li>
           ))}
-        </ul>
+        </ol>
       </section>
       </div>
     </main>
