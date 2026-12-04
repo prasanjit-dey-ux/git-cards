@@ -164,6 +164,9 @@ body {
   }
 }
 
+/* Eclipse theme: the same tokens, retuned violet to match the eclipse pack art. Scoped to <main data-theme="eclipse">. */
+[data-theme="eclipse"]{--color-eye:#b49cff;--color-ink:#07061a;--color-ink-2:#110e28;--color-line:rgb(190 175 240/.14);--color-silver:#e2dcf3;--color-mist:#9a92b8;background:var(--color-ink);color:var(--color-silver)}
+
 /* v3 holo foil: inspired by holo.yashb.xyz. Pure CSS layers, driven by --px/--py/--hyp from useSpringTilt. */
 .holo-card{--rainbow:repeating-linear-gradient(110deg,#ff7aa8 0%,#ffcf6b 5%,#a8ff8a 10%,#6be2ff 15%,#9b8cff 20%,#ff7aa8 25%);
   --glitter:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.8' seed='7' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 14 0 0 0 -8.6'/></filter><rect width='160' height='160' filter='url(%23g)'/></svg>")}

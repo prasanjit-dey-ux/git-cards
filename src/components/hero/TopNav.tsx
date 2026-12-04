@@ -24,7 +24,7 @@ const FAN = [
 ].filter((c) => c.creature);
 
 // Home page header: logo on the left, All cards on the right, on one centre line.
-export default function TopNav() {
+export default function TopNav({ logo = "/icon.png" }: { logo?: string }) {
   return (
     <header className="absolute inset-x-0 top-0 z-20">
       {/* Same container as the hero content, so logo and button line up with the page edges below. */}
@@ -34,7 +34,7 @@ export default function TopNav() {
           className="flex items-center gap-2.5 rounded-md font-display text-lg text-silver focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-eye"
         >
           <Image
-            src="/icon.png"
+            src={logo}
             alt=""
             width={32}
             height={32}

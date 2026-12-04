@@ -123,7 +123,7 @@ export default function PullFlow({ variant, holo = false, wrapped = false, bg = 
 
   return (
     <ThemeProvider value={bg}>
-      <main className="relative min-h-svh">
+      <main data-theme={bg} className="relative min-h-svh">
         <div inert={revealOpen}>
           {variant === 'center' ? <HeroCentered {...heroProps} /> : <Hero {...heroProps} bg={bg} />}
         </div>

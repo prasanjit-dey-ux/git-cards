@@ -14,7 +14,7 @@ export default function Hero({ busy, error, onSubmit, bg = 'default' }: HeroProp
   return (
     <>
       <section className="relative isolate flex min-h-svh flex-col overflow-hidden">
-        <TopNav />
+        <TopNav logo={bg === 'eclipse' ? '/icon-eclipse.png' : undefined} />
         <Image
           src={bg === 'eclipse' ? '/bg/eclipse.webp' : '/bg/hero.webp'}
           alt=""
