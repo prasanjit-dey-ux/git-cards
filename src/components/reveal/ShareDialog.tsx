@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { copy } from '@/content/copy';
 import type { PulledCard } from '@/interfaces/card';
-import { composeCard } from '@/lib/compose-card';
+import { composeCardCached } from '@/lib/compose-card';
 import { SHARE_TEMPLATES, sharePath, type TemplateId } from '@/lib/share-templates';
 
 const BUTTON =
@@ -29,7 +29,7 @@ export default function ShareDialog({ card, mode, onClose }: ShareDialogProps) {
     let alive = true;
     const urls: string[] = [];
     for (const t of SHARE_TEMPLATES) {
-      composeCard(card, t.id)
+      composeCardCached(card, t.id)
         .then((blob) => {
           if (!alive) return;
           blobs.current[t.id] = blob;

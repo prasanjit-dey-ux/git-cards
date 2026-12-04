@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { copy } from '@/content/copy';
 import { bestMonth, bestWeekday } from '@/lib/wrapped';
-import { composeCard } from '@/lib/compose-card';
+import { composeCard, prerenderShareImages } from '@/lib/compose-card';
 import type { PulledCard, Rarity } from '@/interfaces/card';
 import { useTilt } from '@/components/reveal/useTilt';
 import { useSpringTilt } from '@/components/reveal/useSpringTilt';
@@ -245,6 +245,22 @@ function CardInfo({ card, wrapped = false }: CardInfoProps) {
       setCanShare(true);
     }
   }, []);
+
+  useEffect(() => {
+    // Pre-render all share templates once the card is on screen, so the picker opens without spinners.
+    let idleId: number | undefined;
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
+    const run = () => prerenderShareImages(card);
+    if (typeof window.requestIdleCallback === 'function') {
+      idleId = window.requestIdleCallback(run);
+    } else {
+      timeoutId = setTimeout(run, 500);
+    }
+    return () => {
+      if (idleId !== undefined && typeof window.cancelIdleCallback === 'function') window.cancelIdleCallback(idleId);
+      if (timeoutId !== undefined) clearTimeout(timeoutId);
+    };
+  }, [card]);
 
   useEffect(() => {
     // Safari requires navigator.share to run inside the user gesture, so

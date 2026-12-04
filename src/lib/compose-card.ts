@@ -4,6 +4,7 @@ import {
   DEFAULT_TEMPLATE,
   SHARE_COLORS,
   SHARE_FOOTER,
+  SHARE_TEMPLATES,
   SLEEVE_WINDOW,
   STAT_LABELS,
   statValues,
@@ -120,4 +121,21 @@ export async function composeCard(card: PulledCard, templateId: TemplateId = DEF
   return new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('Canvas export failed'))), 'image/png');
   });
+}
+
+const cache = new Map<string, Promise<Blob>>();
+/** Compose once per card+template and reuse; failed renders are dropped from the cache so they can retry. */
+export function composeCardCached(card: PulledCard, templateId: TemplateId): Promise<Blob> {
+  const key = `${card.login}:${templateId}`;
+  let p = cache.get(key);
+  if (!p) {
+    p = composeCard(card, templateId);
+    cache.set(key, p);
+    p.catch(() => cache.delete(key));
+  }
+  return p;
+}
+/** Start rendering every share template in the background. */
+export function prerenderShareImages(card: PulledCard): void {
+  for (const t of SHARE_TEMPLATES) void composeCardCached(card, t.id).catch(() => {});
 }
