@@ -18,7 +18,7 @@ export default function ThemeSwitch({ theme, onChange }: ThemeSwitchProps) {
     <div
       role="radiogroup"
       aria-label="Theme"
-      className="fixed bottom-5 right-5 z-30 flex items-center gap-1 rounded-[10px] bg-ink/70 p-1 shadow-[inset_0_0_0_1px_var(--color-line)] backdrop-blur-sm"
+      className="fixed bottom-5 right-5 z-30 flex items-center gap-1 rounded-[11px] bg-ink/70 p-1 shadow-[inset_0_0_0_1px_var(--color-line)] backdrop-blur-sm"
     >
       {THEMES.map((t) => (
         <button
@@ -29,7 +29,7 @@ export default function ThemeSwitch({ theme, onChange }: ThemeSwitchProps) {
           aria-label={t.label}
           title={t.label}
           onClick={() => onChange(t.id)}
-          className={`flex items-center justify-center rounded-md px-3 py-2 transition-[background-color,box-shadow] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-eye ${
+          className={`flex items-center justify-center rounded-[7px] px-3 py-2 transition-[background-color,box-shadow] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-eye ${
             theme === t.id ? 'btn-control bg-ink-2' : 'hover:bg-ink-2/60'
           }`}
         >
