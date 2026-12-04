@@ -18,6 +18,7 @@ interface PullFlowProps {
   variant: 'split' | 'center';
   holo?: boolean;
   wrapped?: boolean;
+  bg?: 'default' | 'eclipse';
 }
 
 function wait(ms: number): Promise<void> {
@@ -57,7 +58,7 @@ async function requestCard(handle: string): Promise<Outcome> {
   }
 }
 
-export default function PullFlow({ variant, holo = false, wrapped = false }: PullFlowProps) {
+export default function PullFlow({ variant, holo = false, wrapped = false, bg = 'default' }: PullFlowProps) {
   const [status, setStatus] = useState<Status>('idle');
   const [message, setMessage] = useState<string | null>(null);
   const [card, setCard] = useState<PulledCard | null>(null);
@@ -122,7 +123,7 @@ export default function PullFlow({ variant, holo = false, wrapped = false }: Pul
   return (
     <main className="relative min-h-svh">
       <div inert={revealOpen}>
-        {variant === 'center' ? <HeroCentered {...heroProps} /> : <Hero {...heroProps} />}
+        {variant === 'center' ? <HeroCentered {...heroProps} /> : <Hero {...heroProps} bg={bg} />}
       </div>
       {revealOpen ? <RevealStage card={card} onClose={handleClose} holo={holo} wrapped={wrapped} /> : null}
     </main>

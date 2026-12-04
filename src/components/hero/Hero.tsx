@@ -7,20 +7,34 @@ interface HeroProps {
   busy: boolean;
   error: string | null;
   onSubmit: (handle: string) => void;
+  bg?: 'default' | 'eclipse';
 }
 
-export default function Hero({ busy, error, onSubmit }: HeroProps) {
+export default function Hero({ busy, error, onSubmit, bg = 'default' }: HeroProps) {
   return (
     <>
       <section className="relative isolate flex min-h-svh flex-col overflow-hidden">
         <TopNav />
+        {bg === 'eclipse' ? (
+          <video
+            aria-hidden="true"
+            autoPlay
+            muted
+            loop
+            playsInline
+            poster="/bg/eclipse.webp"
+            className="absolute inset-0 -z-10 size-full object-cover motion-reduce:hidden"
+          >
+            <source src="/video/eclipse-bg.mp4" type="video/mp4" />
+          </video>
+        ) : null}
         <Image
-          src="/bg/hero.webp"
+          src={bg === 'eclipse' ? '/bg/eclipse.webp' : '/bg/hero.webp'}
           alt=""
           fill
           priority
           sizes="100vw"
-          className="-z-10 object-cover"
+          className="-z-20 object-cover"
         />
         <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col items-center gap-10 px-4 py-14 md:flex-row md:gap-12 md:px-10 md:py-20">
           <div className="flex w-full flex-col items-start gap-6 md:w-auto md:flex-1">
