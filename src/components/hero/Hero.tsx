@@ -8,14 +8,13 @@ interface HeroProps {
   error: string | null;
   onSubmit: (handle: string) => void;
   bg?: 'default' | 'eclipse';
-  onThemeChange?: (theme: 'default' | 'eclipse') => void;
 }
 
-export default function Hero({ busy, error, onSubmit, bg = 'default', onThemeChange }: HeroProps) {
+export default function Hero({ busy, error, onSubmit, bg = 'default' }: HeroProps) {
   return (
     <>
       <section className="relative isolate flex min-h-svh flex-col overflow-hidden">
-        <TopNav logo={bg === 'eclipse' ? '/icon-eclipse.png' : undefined} theme={bg} onThemeChange={onThemeChange} />
+        <TopNav logo={bg === 'eclipse' ? '/icon-eclipse.png' : undefined} />
         <Image
           src={bg === 'eclipse' ? '/bg/eclipse.webp' : '/bg/hero.webp'}
           alt=""

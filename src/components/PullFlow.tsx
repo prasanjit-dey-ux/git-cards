@@ -5,6 +5,7 @@ import { getImageProps } from 'next/image';
 import Hero from '@/components/hero/Hero';
 import HeroCentered from '@/components/hero/HeroCentered';
 import RevealStage from '@/components/reveal/RevealStage';
+import ThemeSwitch from '@/components/ThemeSwitch';
 import { copy } from '@/content/copy';
 import type { CardError, PulledCard } from '@/interfaces/card';
 import { THEME_ART, ThemeProvider, useSavedTheme, type Theme } from '@/components/theme';
@@ -133,7 +134,8 @@ export default function PullFlow({ variant, holo = false, wrapped = false, bg: i
     <ThemeProvider value={bg}>
       <main data-theme={bg} className="relative min-h-svh">
         <div inert={revealOpen}>
-          {variant === 'center' ? <HeroCentered {...heroProps} /> : <Hero {...heroProps} bg={bg} onThemeChange={changeTheme} />}
+          {variant === 'center' ? <HeroCentered {...heroProps} /> : <Hero {...heroProps} bg={bg} />}
+          {revealOpen ? null : <ThemeSwitch theme={bg} onChange={changeTheme} />}
         </div>
         {revealOpen ? <RevealStage card={card} onClose={handleClose} holo={holo} wrapped={wrapped} bg={bg} /> : null}
       </main>

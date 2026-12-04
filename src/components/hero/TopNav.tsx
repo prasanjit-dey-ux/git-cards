@@ -24,20 +24,7 @@ const FAN = [
 ].filter((c) => c.creature);
 
 // Home page header: logo on the left, All cards on the right, on one centre line.
-const THEMES = [
-  { id: "default", label: "Emerald", gem: "/gem-emerald.png" },
-  { id: "eclipse", label: "Eclipse", gem: "/gem-eclipse.png" },
-] as const;
-
-type ThemeId = (typeof THEMES)[number]["id"];
-
-interface TopNavProps {
-  logo?: string;
-  theme?: ThemeId;
-  onThemeChange?: (theme: ThemeId) => void;
-}
-
-export default function TopNav({ logo = "/icon.png", theme = "default", onThemeChange }: TopNavProps) {
+export default function TopNav({ logo = "/icon.png" }: { logo?: string }) {
   return (
     <header className="absolute inset-x-0 top-0 z-20">
       {/* Same container as the hero content, so logo and button line up with the page edges below. */}
@@ -55,39 +42,6 @@ export default function TopNav({ logo = "/icon.png", theme = "default", onThemeC
           />
           Git Cards
         </Link>
-        <div className="flex items-center gap-3">
-        {onThemeChange ? (
-          <div
-            role="radiogroup"
-            aria-label="Theme"
-            className="flex items-center gap-0.5 rounded-md border border-line bg-ink-2/80 p-1 backdrop-blur-sm"
-          >
-            {THEMES.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                role="radio"
-                aria-checked={theme === t.id}
-                aria-label={t.label}
-                title={t.label}
-                onClick={() => onThemeChange(t.id)}
-                className={`flex items-center gap-2 rounded px-2.5 py-1 font-sans text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-eye ${
-                  theme === t.id ? "bg-line text-silver" : "text-mist hover:text-silver"
-                }`}
-              >
-                {/* The side gem from that theme's card frame; dimmed when not picked. */}
-                <Image
-                  src={t.gem}
-                  alt=""
-                  width={14}
-                  height={28}
-                  className={`h-5 w-2.5 transition-opacity ${theme === t.id ? "opacity-100" : "opacity-45 grayscale-[60%]"}`}
-                />
-                <span className="hidden sm:inline">{t.label}</span>
-              </button>
-            ))}
-          </div>
-        ) : null}
         <nav aria-label="Main" className="group relative">
           {/* Mini cards sit behind the button and peek over its top edge. */}
           <span
@@ -117,7 +71,6 @@ export default function TopNav({ logo = "/icon.png", theme = "default", onThemeC
             All cards
           </Link>
         </nav>
-        </div>
       </div>
     </header>
   );
