@@ -10,8 +10,6 @@
   /* Control shadow, same recipe as Trenchers (dark): hairline ring + top highlight + soft drop; pressed keeps only the ring. */
   --shadow-control: 0 0 0 1px rgb(255 255 255/.10), inset 0 1px 0 rgb(255 255 255/.08), 0 2px 6px rgb(0 0 0/.6);
   --shadow-pressed: 0 0 0 1px rgb(255 255 255/.10);
-  /* Primary (filled accent) button: lit top edge, shaded bottom edge, soft drop. */
-  --shadow-primary: inset 0 1px 0 rgb(255 255 255/.35), inset 0 -1px 0 rgb(0 0 0/.14), 0 2px 6px -1px rgb(0 0 0/.5), 0 1px 2px rgb(0 0 0/.3);
 
   --color-common: #b58a5a;
   --color-rare: #7fd6c2;
@@ -206,5 +204,9 @@ body {
 /* Button shadows (Trenchers recipe). The ring lives in the shadow, so these buttons carry no border. */
 .btn-control{box-shadow:var(--shadow-control)}
 .btn-control:active{box-shadow:var(--shadow-pressed)}
-.btn-primary{box-shadow:var(--shadow-primary)}
-.btn-primary:active{box-shadow:inset 0 1px 2px rgb(0 0 0/.25)}
+.btn-primary{
+  background:linear-gradient(180deg,color-mix(in oklab,var(--color-eye) 88%,white),var(--color-eye) 55%,color-mix(in oklab,var(--color-eye) 86%,black));
+  box-shadow:0 0 0 1px color-mix(in oklab,var(--color-eye) 55%,black),inset 0 1px 0 rgb(255 255 255/.45),inset 0 -2px 0 rgb(0 0 0/.16),0 1px 2px rgb(0 0 0/.4),0 4px 10px -3px rgb(0 0 0/.6);
+  text-shadow:0 1px 0 rgb(255 255 255/.25)}
+.btn-primary:hover{filter:brightness(1.06)}
+.btn-primary:active{background:color-mix(in oklab,var(--color-eye) 92%,black);box-shadow:0 0 0 1px color-mix(in oklab,var(--color-eye) 55%,black),inset 0 2px 3px rgb(0 0 0/.22);transform:translateY(1px)}

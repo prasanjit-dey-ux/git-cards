@@ -72,7 +72,7 @@ export default function HandleForm({ busy, error, onSubmit, align = 'start' }: H
           <button
             type="submit"
             disabled={busy}
-            className="rounded-md btn-primary bg-eye px-6 py-3 font-sans text-sm font-semibold text-ink transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-eye disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-md btn-primary px-6 py-3 font-sans text-sm font-semibold text-ink transition-[filter,transform] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-eye disabled:cursor-not-allowed disabled:opacity-50"
           >
             {copy.form.submit}
           </button>
