@@ -90,6 +90,33 @@ const EXPANSION_FILES = [
   '25-the-creator-unique.webp',
 ] as const;
 
+// Second wave (Dec 2026). Rarity is the filename suffix.
+const WAVE2_FILES = [
+  '01-cinderscale-rare.webp',
+  '02-shellsync-rare.webp',
+  '03-mistmarten-rare.webp',
+  '04-webwisp-rare.webp',
+  '05-reefcrypt-epic.webp',
+  '06-quartzback-epic.webp',
+  '07-inkraven-epic.webp',
+  '08-honeytail-legendary.webp',
+  '09-magnatrix-legendary.webp',
+  '10-aeromanta-legendary.webp',
+  '11-grovetitan-legendary.webp',
+  '12-mochibloom-mythic.webp',
+  '13-stardoodle-mythic.webp',
+  '14-cirrubub-mythic.webp',
+  '15-voidsong-mythic.webp',
+] as const;
+
+function parseWave2(filename: string): Creature {
+  const m = /^\d+-(.+)-(rare|epic|legendary|mythic)\.webp$/.exec(filename);
+  if (!m) throw new Error(`Bad wave2 filename: ${filename}`);
+  const slug = m[1];
+  const name = slug.charAt(0).toUpperCase() + slug.slice(1);
+  return { id: slug, name, rarity: m[2] as Rarity, image: `/cards/wave2/${filename}` };
+}
+
 function parseCreature(folder: 'common' | 'expansion', filename: string): Creature {
   const base = filename.replace(/\.webp$/, '');
   const withoutNumber = base.replace(/^\d+-/, '');
@@ -154,6 +181,7 @@ function parseCreature(folder: 'common' | 'expansion', filename: string): Creatu
 export const CREATURES: Creature[] = [
   ...COMMON_FILES.map((file) => parseCreature('common', file)),
   ...EXPANSION_FILES.map((file) => parseCreature('expansion', file)),
+  ...WAVE2_FILES.map(parseWave2),
 ];
 
 const CREATURES_BY_RARITY: Record<Rarity, Creature[]> = {
