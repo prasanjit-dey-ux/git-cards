@@ -7,6 +7,7 @@ import HeroCentered from '@/components/hero/HeroCentered';
 import RevealStage from '@/components/reveal/RevealStage';
 import { copy } from '@/content/copy';
 import type { CardError, PulledCard } from '@/interfaces/card';
+import { THEME_ART, ThemeProvider } from '@/components/theme';
 
 const MIN_ANALYSIS_MS = 1800;
 const PRELOAD_TIMEOUT_MS = 8000;
@@ -66,7 +67,7 @@ export default function PullFlow({ variant, holo = false, wrapped = false, bg = 
   useEffect(() => {
     // Same for every card, so fetch them while the user is still typing their handle.
     const warm = () => {
-      void preloadImage('/packaging/card-back-v2.png', '(min-width: 768px) 420px, 62vw');
+      void preloadImage(THEME_ART[bg].cardBack, '(min-width: 768px) 420px, 62vw');
       void preloadImage('/packaging/sleeve.png', '(min-width: 768px) 420px, 62vw');
     };
     if (typeof window.requestIdleCallback === 'function') {
@@ -75,7 +76,7 @@ export default function PullFlow({ variant, holo = false, wrapped = false, bg = 
     }
     const t = window.setTimeout(warm, 300);
     return () => window.clearTimeout(t);
-  }, []);
+  }, [bg]);
 
   async function handleSubmit(handle: string) {
     setStatus('loading');
@@ -90,7 +91,7 @@ export default function PullFlow({ variant, holo = false, wrapped = false, bg = 
       await Promise.race([
         Promise.all([
           preloadImage(c.creature.image, '(min-width: 768px) 360px, 50vw'),
-          preloadImage('/packaging/card-back-v2.png', '(min-width: 768px) 420px, 62vw'),
+          preloadImage(THEME_ART[bg].cardBack, '(min-width: 768px) 420px, 62vw'),
           preloadImage('/packaging/sleeve.png', '(min-width: 768px) 420px, 62vw'),
           preloadImage(c.avatarUrl),
         ]),
@@ -121,11 +122,13 @@ export default function PullFlow({ variant, holo = false, wrapped = false, bg = 
   const revealOpen = status === 'result' && card !== null;
 
   return (
-    <main className="relative min-h-svh">
-      <div inert={revealOpen}>
-        {variant === 'center' ? <HeroCentered {...heroProps} /> : <Hero {...heroProps} bg={bg} />}
-      </div>
-      {revealOpen ? <RevealStage card={card} onClose={handleClose} holo={holo} wrapped={wrapped} bg={bg} /> : null}
-    </main>
+    <ThemeProvider value={bg}>
+      <main className="relative min-h-svh">
+        <div inert={revealOpen}>
+          {variant === 'center' ? <HeroCentered {...heroProps} /> : <Hero {...heroProps} bg={bg} />}
+        </div>
+        {revealOpen ? <RevealStage card={card} onClose={handleClose} holo={holo} wrapped={wrapped} bg={bg} /> : null}
+      </main>
+    </ThemeProvider>
   );
 }

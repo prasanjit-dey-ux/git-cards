@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import { useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
 import { copy } from '@/content/copy';
+import { useThemeArt } from '@/components/theme';
 
 const TEAR_Y = 0.07;
 const DRAG_ZONE = 0.16;
@@ -10,13 +11,6 @@ const TEAR_COVERAGE = 0.6;
 const MAX_TILT_DEG = 2;
 const IMAGE_SIZES = '(min-width: 768px) 420px, 62vw';
 
-const PACK_ART = {
-  whole: '/packaging/pack/whole.webp',
-  strip: '/packaging/pack/strip.webp',
-  stripGlow: '/packaging/pack/strip-glow.webp',
-  body: '/packaging/pack/body.webp',
-  bodyGlow: '/packaging/pack/body-glow.webp',
-} as const;
 
 type TearDir = 1 | -1;
 
@@ -36,6 +30,7 @@ function prefersReducedMotion(): boolean {
 }
 
 export default function PackSlice({ phase, onTear }: PackSliceProps) {
+  const PACK_ART = useThemeArt().pack;
   const [line, setLine] = useState<Line | null>(null);
   const [dragging, setDragging] = useState(false);
   const [tearDir, setTearDir] = useState<TearDir>(1);

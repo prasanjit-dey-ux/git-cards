@@ -44,7 +44,7 @@ export default function Hero({ busy, error, onSubmit, bg = 'default' }: HeroProp
             <div className="rotate-[-4deg]">
               <div className="motion-safe:animate-float">
                 <Image
-                  src="/packaging/pack/whole.webp"
+                  src={bg === 'eclipse' ? '/packaging/eclipse/whole.webp' : '/packaging/pack/whole.webp'}
                   alt={copy.hero.boosterAlt}
                   width={800}
                   height={1200}

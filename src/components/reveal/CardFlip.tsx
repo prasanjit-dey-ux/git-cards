@@ -12,6 +12,7 @@ import HoloCardFront from '@/components/reveal/HoloCardFront';
 import WrappedStats from '@/components/reveal/WrappedStats';
 import { CardLightbox } from '@/components/CardTile';
 import ShareDialog from '@/components/reveal/ShareDialog';
+import { useThemeArt } from '@/components/theme';
 
 const BUTTON_CLASS =
   'rounded-md border border-line bg-ink-2 px-4 py-2.5 font-sans text-sm text-silver transition-colors hover:border-mist focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-eye';
@@ -154,6 +155,7 @@ interface CardBackProps {
 }
 
 function CardBack({ card, flipped, onFlip, depth }: CardBackProps) {
+  const art = useThemeArt();
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
@@ -179,7 +181,7 @@ function CardBack({ card, flipped, onFlip, depth }: CardBackProps) {
         <img src={card.avatarUrl} alt="" className="size-full object-cover" />
       </div>
       <Image
-        src="/packaging/card-back-v2.png"
+        src={art.cardBack}
         alt=""
         fill
         sizes="(min-width: 768px) 420px, 62vw"
